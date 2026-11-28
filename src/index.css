@@ -49,7 +49,7 @@
     --input: 20 6% 90%;
     --ring: 158 64% 32%;
 
-    --radius: 0.5rem;
+    --radius: 0.9rem;
 
     --shadow-color: 20 6% 50%;
   }
@@ -115,8 +115,9 @@
     @apply bg-background text-foreground antialiased overflow-x-hidden;
     font-family: 'Instrument Sans', system-ui, sans-serif;
     background-image: 
-      radial-gradient(ellipse 120% 80% at 50% -20%, hsl(var(--primary) / 0.04), transparent),
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      radial-gradient(ellipse 90% 50% at 10% -10%, hsl(var(--primary) / 0.07), transparent),
+      radial-gradient(ellipse 70% 40% at 100% 0%, hsl(var(--accent) / 0.06), transparent),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
   }
 
   /* Faadu selection & focus */
@@ -236,14 +237,14 @@
 
   /* Paper/card with torn edge effect */
   .paper-card {
-    @apply bg-card border-2 border-foreground p-6;
-    box-shadow: 4px 4px 0 hsl(var(--foreground));
+    @apply bg-card border-2 border-foreground p-6 rounded-2xl;
+    box-shadow: 5px 5px 0 hsl(var(--foreground));
     transition: box-shadow 0.22s ease, transform 0.22s ease;
   }
 
   .paper-card:hover {
-    box-shadow: 6px 6px 0 hsl(var(--foreground));
-    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 hsl(var(--foreground));
+    transform: translate(-3px, -3px);
   }
 
   /* Faadu CTA – same punch across site */
@@ -303,7 +304,14 @@
 
 @layer utilities {
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary to-accent;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-emerald-600 to-accent;
+  }
+
+  .glow-ring {
+    box-shadow:
+      0 0 0 1px hsl(var(--foreground) / 0.08),
+      0 24px 80px -24px hsl(var(--primary) / 0.35),
+      0 12px 40px -16px hsl(var(--accent) / 0.25);
   }
 
   .border-subtle {

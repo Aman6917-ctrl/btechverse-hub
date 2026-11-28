@@ -138,11 +138,11 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] mb-6 text-balance"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.75rem] font-bold leading-[1.02] mb-6 text-balance tracking-tight"
             >
               Notes nahi milte?
               <br />
-              <span className="underline-sketch">Tension mat le.</span>
+              <span className="underline-sketch text-gradient">Tension mat le.</span>
             </motion.h1>
 
             {/* Subheading with personality */}
@@ -150,10 +150,10 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground max-w-xl mb-10"
+              className="text-lg md:text-xl text-muted-foreground max-w-xl mb-8 leading-relaxed"
             >
-              Notes, PYQs, slides—all in one place. Btechverse Study Buddy explains in plain language, no rote. 
-              <span className="inline-flex items-center gap-1 text-accent font-medium ml-1">
+              Notes, PYQs, live study rooms, and a Study Buddy that explains like a senior — not a textbook.
+              <span className="inline-flex items-center gap-1 text-accent font-semibold ml-1">
                 <Sparkles className="h-4 w-4" />
                 Free.
               </span>
@@ -164,15 +164,21 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="flex flex-wrap gap-4 mb-16"
+              className="flex flex-wrap gap-3 mb-6"
             >
-              <Button size="lg" variant="default" className="btn-punch hover:scale-[1.02] active:scale-[0.98]" asChild>
+              <Button size="lg" variant="default" className="btn-punch rounded-full h-12 px-7 text-base" asChild>
                 <a href="/#branches">Browse Resources<ArrowRight className="h-4 w-4 ml-1 inline" /></a>
               </Button>
-              <Button size="lg" variant="outline" className="border-2 hover:border-primary hover:bg-primary/5 hover:scale-[1.02] active:scale-[0.98] transition-all" asChild>
+              <Button size="lg" variant="outline" className="rounded-full h-12 px-6 border-2 hover:border-primary hover:bg-primary/5 transition-all" asChild>
+                <a href="/study">Study rooms</a>
+              </Button>
+              <Button size="lg" variant="ghost" className="rounded-full h-12 px-5 text-muted-foreground hover:text-foreground" asChild>
                 <a href="/#ai-assistant">Try AI Assistant</a>
               </Button>
             </motion.div>
+            <p className="text-xs text-muted-foreground mb-12 tracking-wide uppercase">
+              No ads · One login · Mentors from product companies
+            </p>
 
             {/* Stats in handcrafted cards */}
             <motion.div
@@ -181,15 +187,15 @@ export function HeroSection() {
               transition={{ delay: 0.4 }}
               className="flex flex-wrap gap-4"
             >
-              <div className="px-5 py-3 bg-primary/5 border-2 border-primary/20 rounded-lg" style={{ transform: 'rotate(-1deg)' }}>
+              <div className="px-5 py-3 bg-primary/5 border-2 border-primary/20 rounded-2xl" style={{ transform: 'rotate(-1deg)' }}>
                 <p className="text-2xl font-bold text-primary">{studentCount.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">Happy Students</p>
               </div>
-              <div className="px-5 py-3 bg-accent/5 border-2 border-accent/20 rounded-lg" style={{ transform: 'rotate(1deg)' }}>
+              <div className="px-5 py-3 bg-accent/5 border-2 border-accent/20 rounded-2xl" style={{ transform: 'rotate(1deg)' }}>
                 <p className="text-2xl font-bold text-accent">1000+</p>
                 <p className="text-xs text-muted-foreground">Free Resources</p>
               </div>
-              <div className="px-5 py-3 bg-muted border-2 border-border rounded-lg" style={{ transform: 'rotate(-0.5deg)' }}>
+              <div className="px-5 py-3 bg-muted border-2 border-border rounded-2xl" style={{ transform: 'rotate(-0.5deg)' }}>
                 <p className="text-2xl font-bold">15+</p>
                 <p className="text-xs text-muted-foreground">Mentors</p>
               </div>
@@ -210,7 +216,7 @@ export function HeroSection() {
                 initial={{ rotate: 8 }}
                 animate={{ rotate: 6 }}
                 transition={{ repeat: Infinity, repeatType: "reverse", duration: 3 }}
-                className="absolute inset-0 bg-accent/10 border-2 border-accent/30 rounded-lg transform translate-x-6 translate-y-6"
+                className="absolute inset-0 bg-accent/10 border-2 border-accent/30 rounded-3xl transform translate-x-6 translate-y-6"
               />
               
               {/* Background card 2 */}
@@ -218,14 +224,14 @@ export function HeroSection() {
                 initial={{ rotate: -4 }}
                 animate={{ rotate: -2 }}
                 transition={{ repeat: Infinity, repeatType: "reverse", duration: 2.5, delay: 0.5 }}
-                className="absolute inset-0 bg-primary/10 border-2 border-primary/30 rounded-lg transform translate-x-3 translate-y-3"
+                className="absolute inset-0 bg-primary/10 border-2 border-primary/30 rounded-3xl transform translate-x-3 translate-y-3"
               />
               
               {/* Main card */}
-              <div className="relative bg-card border-2 border-foreground rounded-lg p-6 shadow-[6px_6px_0_0_hsl(var(--foreground))]">
+              <div className="relative bg-card/95 backdrop-blur-md border-2 border-foreground rounded-3xl p-6 glow-ring">
                 {/* Header */}
                 <div className="flex items-center gap-3 mb-4 pb-4 border-b-2 border-dashed border-border">
-                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center border border-primary/20">
+                  <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20">
                     <span className="text-xl">📝</span>
                   </div>
                   <div>
@@ -237,20 +243,11 @@ export function HeroSection() {
                   </span>
                 </div>
                 
-                {/* Preview lines */}
-                <div className="space-y-3 mb-6">
-                  <div className="flex gap-2 items-center">
-                    <div className="w-2 h-2 bg-primary rounded-full" />
-                    <div className="h-2.5 bg-muted rounded flex-1" />
-                  </div>
-                  <div className="flex gap-2 items-center">
-                    <div className="w-2 h-2 bg-accent rounded-full" />
-                    <div className="h-2.5 bg-muted rounded w-4/5" />
-                  </div>
-                  <div className="flex gap-2 items-center">
-                    <div className="w-2 h-2 bg-primary rounded-full" />
-                    <div className="h-2.5 bg-muted rounded w-3/5" />
-                  </div>
+                <div className="rounded-2xl bg-muted/60 border border-border p-3 mb-4 font-mono text-[11px] leading-relaxed text-foreground/80">
+                  <p className="text-primary font-semibold mb-1">// Binary search — O(log n)</p>
+                  <p>low, high = 0, n-1</p>
+                  <p>while low &lt;= high:</p>
+                  <p className="pl-4">mid = (low + high) // 2</p>
                 </div>
 
                 {/* Stats */}
@@ -263,11 +260,21 @@ export function HeroSection() {
                 </div>
               </div>
 
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+                className="absolute -bottom-10 -right-4 w-56 rounded-2xl border-2 border-foreground bg-card p-3 shadow-[4px_4px_0_0_hsl(var(--foreground))]"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-wide text-primary mb-1">Study Buddy</p>
+                <p className="text-xs text-muted-foreground">Binary search is like finding a word in a dictionary — skip half each time.</p>
+              </motion.div>
+
               {/* Floating elements */}
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ repeat: Infinity, duration: 2.5 }}
-                className="absolute -top-4 -right-4 bg-card border-2 border-foreground p-3 rounded-lg shadow-[3px_3px_0_0_hsl(var(--foreground))]"
+                className="absolute -top-4 -right-4 bg-card border-2 border-foreground p-3 rounded-2xl shadow-[3px_3px_0_0_hsl(var(--foreground))]"
               >
                 <span className="text-2xl">🎯</span>
               </motion.div>
@@ -275,7 +282,7 @@ export function HeroSection() {
               <motion.div
                 animate={{ y: [0, 6, 0] }}
                 transition={{ repeat: Infinity, duration: 3, delay: 0.5 }}
-                className="absolute -bottom-6 -left-6 bg-accent text-accent-foreground px-4 py-2 rounded-lg shadow-[3px_3px_0_0_hsl(var(--foreground))] font-bold text-sm"
+                className="absolute -bottom-6 -left-6 bg-accent text-accent-foreground px-4 py-2 rounded-2xl shadow-[3px_3px_0_0_hsl(var(--foreground))] font-bold text-sm"
                 style={{ transform: 'rotate(-3deg)' }}
               >
                 ✨ PDF Ready
@@ -297,7 +304,7 @@ export function HeroSection() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="mt-16 mb-0 -mx-6 md:mx-0"
+          className="mt-24 mb-0 -mx-6 md:mx-0"
         >
           <p className="text-xs uppercase tracking-wider text-muted-foreground mb-3 px-6 md:px-0 text-center">
             Get guidance from top mentors working in leading companies

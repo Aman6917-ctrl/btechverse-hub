@@ -49,9 +49,9 @@ export function Navbar() {
       <nav
         className={`flex items-center gap-2 sm:gap-3 px-3 py-2 md:px-4 md:py-2 rounded-full transition-all duration-300 ${
           scrolled
-            ? "bg-background/95 backdrop-blur-md shadow-lg shadow-foreground/5"
-            : "bg-background/90 backdrop-blur-sm shadow-md shadow-foreground/5"
-        } border border-border/50`}
+            ? "bg-background/80 backdrop-blur-xl shadow-lg shadow-foreground/10"
+            : "bg-background/70 backdrop-blur-md shadow-md shadow-foreground/5"
+        } border border-foreground/10 ring-1 ring-white/40`}
       >
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <img src={logoImage} alt="Btechverse" className="h-8 w-auto" />

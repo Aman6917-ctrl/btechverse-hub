@@ -26,7 +26,7 @@ const features = [
 
 export function StatsSection() {
   return (
-    <section className="pt-4 pb-16 border-y border-border bg-muted/30">
+    <section className="pt-4 pb-16 border-y border-border/80 bg-gradient-to-b from-muted/40 to-background">
       <div className="container">
         <motion.div
           className="max-w-2xl mx-auto text-center mb-8"
@@ -54,9 +54,9 @@ export function StatsSection() {
               className="group"
               style={{ transform: `rotate(${index % 2 === 0 ? -0.8 : 0.6}deg)` }}
             >
-              <div className="paper-card p-5 h-full rounded-xl group-hover:shadow-lg group-hover:shadow-foreground/10 transition-shadow duration-300">
-                <div className="p-2.5 w-fit rounded-lg bg-muted/80 border-2 border-foreground mb-4 group-hover:border-primary/60 transition-colors">
-                  <feature.icon className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+              <div className="paper-card p-5 h-full rounded-2xl group-hover:border-primary transition-colors duration-300 bg-card/80 backdrop-blur-sm">
+                <div className="p-2.5 w-fit rounded-xl bg-primary/10 border-2 border-foreground mb-4 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                  <feature.icon className="h-5 w-5 text-primary group-hover:text-primary-foreground transition-colors" />
                 </div>
                 <h3 className="font-bold text-foreground mb-1">{feature.title}</h3>
                 <p className="text-sm text-muted-foreground">{feature.description}</p>

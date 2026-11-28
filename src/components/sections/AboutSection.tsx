@@ -5,11 +5,18 @@ import { useStudentCount } from "@/lib/student-count";
 const team = [
   {
     name: "Aman Verma",
-    role: "Founder and Developer",
+    role: "Cofounder and Developer",
     emoji: "💻",
     image: "/team/aman-verma.png",
     college: "RCOEM",
     funFact: "Built this so you get notes without the struggle and real mentors to guide your future",
+  },
+  {
+    name: "Yash Chaudary",
+    role: "Cofounder",
+    emoji: "Y",
+    college: "",
+    funFact: "Building Btechverse with Aman so students get notes, mentors, and a place to study together",
   },
 ];
 
@@ -93,10 +100,10 @@ export function AboutSection() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.3 + index * 0.1 }}
-                    className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-card border-2 border-border rounded-lg hover:border-foreground/30 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-card border-2 border-foreground/15 rounded-2xl hover:border-foreground/40 hover:shadow-[4px_4px_0_0_hsl(var(--foreground)/0.12)] transition-all"
                   >
                     <div className="flex items-center gap-4 flex-1 min-w-0">
-                      <div className="relative shrink-0 w-20 h-20 overflow-hidden rounded-full border-2 border-border bg-muted">
+                      <div className="relative shrink-0 w-20 h-20 overflow-hidden rounded-full border-2 border-foreground/20 ring-2 ring-primary/20 bg-muted">
                         {"image" in member && member.image ? (
                           <img
                             src={member.image}
@@ -113,7 +120,9 @@ export function AboutSection() {
                         <span className="inline-block text-xs font-medium px-2.5 py-1 bg-muted text-muted-foreground rounded-md mt-1.5">
                           {member.role}
                         </span>
-                        <p className="text-sm text-muted-foreground mt-1">{member.college}</p>
+                        {member.college ? (
+                          <p className="text-sm text-muted-foreground mt-1">{member.college}</p>
+                        ) : null}
                       </div>
                     </div>
                     <p className="text-sm text-muted-foreground italic border-l-2 border-border pl-4 sm:max-w-[260px] sm:flex-shrink-0">

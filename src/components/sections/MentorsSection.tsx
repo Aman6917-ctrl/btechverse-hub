@@ -36,7 +36,7 @@ function MentorAvatar({ mentor }: { mentor: Mentor }) {
         <img
           src={getMentorImageUrl(mentor.image)}
           alt={mentor.name}
-          className="w-20 h-20 rounded-full object-cover border-2 border-foreground shrink-0"
+          className="w-20 h-20 rounded-full object-cover border-2 border-foreground shrink-0 ring-2 ring-primary/15"
           referrerPolicy="no-referrer"
           loading="lazy"
           onError={() => setImgError(true)}

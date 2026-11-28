@@ -97,9 +97,9 @@ export function ResourcesSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className={`group relative p-6 md:p-8 border-2 border-border bg-card transition-all duration-300 ${
+              className={`group relative overflow-hidden p-6 md:p-8 border-2 border-border bg-card rounded-2xl transition-all duration-300 ${
                 resource.available 
-                  ? "hover:border-foreground hover:shadow-lg hover:shadow-foreground/10 hover:scale-[1.02] cursor-pointer" 
+                  ? "hover:border-foreground hover:shadow-[6px_6px_0_0_hsl(var(--foreground))] hover:-translate-y-1 cursor-pointer" 
                   : "opacity-60 cursor-not-allowed"
               }`}
               style={{ transform: `rotate(${index % 2 === 0 ? '-0.3' : '0.3'}deg)` }}
@@ -110,7 +110,7 @@ export function ResourcesSection() {
               </div>
 
               <div className="flex items-start justify-between mb-6">
-                <div className="p-3 bg-muted border-2 border-border">
+                <div className="p-3 bg-muted border-2 border-border rounded-xl">
                   <resource.icon className="h-6 w-6 text-foreground" />
                 </div>
                 <span className={`text-xs font-bold px-3 py-1.5 ${
@@ -134,7 +134,7 @@ export function ResourcesSection() {
                   {resource.count}
                 </span>
                 {resource.available && (
-                  <div className="p-2 bg-foreground text-background opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                  <div className="p-2 rounded-full bg-foreground text-background opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
                     <ArrowUpRight className="h-4 w-4" />
                   </div>
                 )}
