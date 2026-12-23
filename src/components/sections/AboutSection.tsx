@@ -7,7 +7,7 @@ import { EASE } from "@/components/motion/primitives";
 const team = [
   {
     name: "Aman Verma",
-    role: "Cofounder & Developer",
+    role: "Founder & Developer",
     image: "/team/aman-verma.png",
     imageClass: "object-[18%_12%]",
     college: "RCOEM",
@@ -15,7 +15,7 @@ const team = [
   },
   {
     name: "Yash Chaudhari",
-    role: "Cofounder",
+    role: "Cofounder & Developer",
     image: "/team/yash-chaudhari.jpg",
     imageClass: "origin-[50%_28%] scale-[1.6]",
     college: "",
