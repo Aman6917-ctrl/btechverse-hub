@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 
@@ -318,6 +318,12 @@ export default function Auth() {
                 </span>
               )}
             </Button>
+
+            <p className="mt-3 text-center text-xs text-muted-foreground">
+              By continuing you agree to the{" "}
+              <Link to="/terms" className="underline hover:text-foreground">Terms</Link> and{" "}
+              <Link to="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+            </p>
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">

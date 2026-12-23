@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { useForm } from "react-hook-form";
 import {
   Dialog,
@@ -99,6 +100,7 @@ export function BookSessionModal({ open, onOpenChange, mentorName, mentorEmail, 
         console.error("[Book Session] Server error:", res.status, msg);
         return;
       }
+      void track("booking_request");
       toast({
         title: "Request sent",
         description: "We’ll connect you with the mentor soon. Check your email for updates.",

@@ -18,6 +18,9 @@ import DsaPracticePage from "./pages/DsaPracticePage";
 import SqlPracticePage from "./pages/SqlPracticePage";
 import UploadPage from "./pages/UploadPage";
 import NotFound from "./pages/NotFound";
+import Legal from "./pages/Legal";
+import PublicSubjects from "./pages/PublicSubjects";
+import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import StudyRoomHub from "./pages/StudyRoomHub";
 import StudyRoomSession from "./pages/StudyRoomSession";
 import StudyRoomMeeting from "./pages/StudyRoomMeeting";
@@ -69,6 +72,7 @@ const App = () => (
           <DisableScrollRestoration />
           <ScrollToTopOnMentors />
           <ScrollProgressBar />
+          <AnalyticsConsent />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -81,6 +85,11 @@ const App = () => (
             <Route path="/interview-prep/:company/sql/practice/:questionIndex" element={<ProtectedRoute><SqlPracticePage /></ProtectedRoute>} />
             <Route path="/interview-prep/:company/:type" element={<ProtectedRoute><InterviewPrepQuestions /></ProtectedRoute>} />
             <Route path="/upload" element={<ProtectedRoute><UploadPage /></ProtectedRoute>} />
+            <Route path="/notes" element={<PublicSubjects />} />
+            <Route path="/notes/:subject" element={<PublicSubjects />} />
+            <Route path="/privacy" element={<Legal page="privacy" />} />
+            <Route path="/terms" element={<Legal page="terms" />} />
+            <Route path="/refund-policy" element={<Legal page="refunds" />} />
             <Route path="/study" element={<StudyRoomHub />} />
             <Route path="/study/room/:roomId/meeting" element={<ProtectedRoute><StudyRoomMeeting /></ProtectedRoute>} />
             <Route path="/study/room/:roomId/voice" element={<Navigate to="../meeting" replace />} />

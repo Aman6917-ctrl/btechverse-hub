@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import type { User } from "firebase/auth";
 import {
@@ -74,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (email: string, password: string) => {
     try {
       await createUserWithEmailAndPassword(auth, email, password);
+      void track("sign_up", { method: "email" });
       return { error: null };
     } catch (err) {
       return { error: err as Error };
@@ -83,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, password: string) => {
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      void track("login", { method: "email" });
       return { error: null };
     } catch (err) {
       return { error: err as Error };
@@ -93,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
+      void track("login", { method: "google" });
       return { error: null };
     } catch (err) {
       const code = (err as { code?: string })?.code;

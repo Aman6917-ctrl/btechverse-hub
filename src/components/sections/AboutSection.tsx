@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Github, Youtube, Linkedin, Quote, ArrowLeft, ArrowRight } from "lucide-react";
+import { publicSubjects } from "@/lib/public-subjects";
 import { useStudentCount } from "@/lib/student-count";
 import { EASE } from "@/components/motion/primitives";
+
+const resourceCount = publicSubjects.reduce((n, s) => n + s.notes.length + s.ppts.length + s.papers.length, 0);
 
 const team = [
   {
@@ -142,7 +145,7 @@ export function AboutSection() {
 
   const stats = [
     { value: `${studentCount.toLocaleString()}`, label: "Students helped" },
-    { value: "1,000+", label: "Free resources" },
+    { value: `${resourceCount}`, label: "Free resources" },
     { value: "15+", label: "Industry mentors" },
   ];
 

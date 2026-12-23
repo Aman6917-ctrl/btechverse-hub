@@ -4,17 +4,21 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginRequiredModal } from "@/components/LoginRequiredModal";
+import counts from "@/data/branch-counts.json";
 import { Reveal } from "@/components/motion/primitives";
 
+const fileCounts: Record<string, number> = counts;
+const countLabel = (code: string) => (fileCounts[code] ? `${fileCounts[code]} files` : "Coming soon");
+
 const branches = [
-  { name: "Computer Science", code: "CSE", materials: "1,200+" },
-  { name: "AI & Machine Learning", code: "AI/ML", materials: "850+" },
-  { name: "Data Science", code: "DS", materials: "720+" },
-  { name: "Cyber Security", code: "CS", materials: "480+" },
-  { name: "Electronics & Comm.", code: "ECE", materials: "950+" },
-  { name: "Electrical Engg.", code: "EE", materials: "680+" },
-  { name: "Mechanical Engg.", code: "ME", materials: "890+" },
-  { name: "Civil Engineering", code: "CE", materials: "540+" },
+  { name: "Computer Science", code: "CSE" },
+  { name: "AI & Machine Learning", code: "AI/ML" },
+  { name: "Data Science", code: "DS" },
+  { name: "Cyber Security", code: "CS" },
+  { name: "Electronics & Comm.", code: "ECE" },
+  { name: "Electrical Engg.", code: "EE" },
+  { name: "Mechanical Engg.", code: "ME" },
+  { name: "Civil Engineering", code: "CE" },
 ];
 
 export function BranchesSection() {
@@ -49,7 +53,7 @@ export function BranchesSection() {
           <h2 className="section-title mt-4">
             Choose your <span className="font-serif font-normal italic">branch.</span>
           </h2>
-          <p className="section-lead">Notes, PYQs and slides for every semester, sorted so you find them in two clicks.</p>
+          <p className="section-lead">Notes, PYQs and slides sorted by branch, so you find them in two clicks.</p>
         </Reveal>
 
         <div className="grid border-t border-foreground/20 lg:grid-cols-2 lg:gap-x-14">
@@ -79,7 +83,7 @@ export function BranchesSection() {
                   </span>
                   <span className="min-w-0 flex-1 font-display text-xl font-medium tracking-tight md:text-2xl">{branch.name}</span>
                   <span className="hidden font-mono text-xs text-muted-foreground transition-colors group-hover:text-primary-foreground/70 xl:inline">
-                    {branch.materials} files
+                    {countLabel(branch.code)}
                   </span>
                   <span className="rounded-full border border-current/30 px-2.5 py-0.5 font-mono text-[11px] font-medium">{branch.code}</span>
                   <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform duration-500 group-hover:rotate-45" />
@@ -107,7 +111,7 @@ export function BranchesSection() {
             >
               <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">{hovered.code}</span>
               <span className="h-3 w-px bg-background/30" />
-              <span className="text-xs font-medium">{hovered.materials} files</span>
+              <span className="text-xs font-medium">{countLabel(hovered.code)}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </motion.div>
           </motion.div>

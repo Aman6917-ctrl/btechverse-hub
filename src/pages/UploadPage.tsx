@@ -16,6 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Upload, ArrowLeft, Loader2, FileUp } from "lucide-react";
 import { BRANCH_CODE_TO_FIRESTORE, UPLOAD_CATEGORIES, addResourceToFirestore } from "@/lib/resources-firestore";
+import { ExportSubjects } from "@/components/ExportSubjects";
 import { uploadResourceFile } from "@/lib/upload-file";
 
 const BRANCH_NAMES: Record<string, string> = {
@@ -253,6 +254,7 @@ export default function UploadPage() {
               </Button>
             </form>
           </div>
+          <ExportSubjects />
         </div>
       </main>
       <Footer />

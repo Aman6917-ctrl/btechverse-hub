@@ -5,6 +5,9 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EASE } from "@/components/motion/primitives";
 import { Logo } from "@/components/Logo";
+import { publicSubjects } from "@/lib/public-subjects";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { analyticsAvailable, setConsent } from "@/lib/analytics";
 
 const links = {
   Resources: [
@@ -12,6 +15,7 @@ const links = {
     { label: "Previous papers", href: "/#resources" },
     { label: "Presentations", href: "/#resources" },
     { label: "Interview prep", href: "/interview-prep" },
+    ...(publicSubjects.length ? [{ label: "All subjects", href: "/notes" }] : []),
   ],
   Branches: [
     { label: "Computer Science", href: "/#branches" },
@@ -23,7 +27,7 @@ const links = {
     { label: "About", href: "/#about" },
     { label: "Mentors", href: "/mentors" },
     { label: "Study rooms", href: "/study" },
-    { label: "Contact", href: "#" },
+    { label: "Contact", href: CONTACT_EMAIL ? `mailto:${CONTACT_EMAIL}` : "/#about" },
   ],
 };
 
@@ -111,6 +115,16 @@ export function Footer() {
 
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground md:flex-row">
             <p>&copy; {new Date().getFullYear()} Btechverse. All rights reserved.</p>
+            <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+              <Link to="/terms" className="hover:text-foreground">Terms</Link>
+              <Link to="/refund-policy" className="hover:text-foreground">Refunds</Link>
+              {analyticsAvailable && (
+                <button type="button" onClick={() => setConsent(null)} className="hover:text-foreground">
+                  Cookie settings
+                </button>
+              )}
+            </nav>
             <p>Built by students, for students.</p>
           </div>
         </div>
