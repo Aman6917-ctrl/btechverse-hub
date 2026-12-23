@@ -46,6 +46,7 @@ if (!source) throw new Error("Pass the path of the exported JSON file.");
 
 const subjects = new Map();
 const unknown = new Set();
+const perBranch = {};
 for (const entry of JSON.parse(readFileSync(source, "utf8"))) {
   for (const kind of ["notes", "ppts", "papers"]) {
     const perSubject = new Map();
@@ -59,6 +60,7 @@ for (const entry of JSON.parse(readFileSync(source, "utf8"))) {
         continue;
       }
       perSubject.set(name, [...(perSubject.get(name) ?? []), title]);
+      perBranch[entry.branch] = (perBranch[entry.branch] ?? 0) + 1;
     }
     for (const [name, titles] of perSubject) {
       const item = subjects.get(name) ?? { subject: name, slug: slugify(name), branches: new Map(), files: {} };
@@ -88,6 +90,7 @@ const out = [...subjects.values()]
   }));
 
 writeFileSync("src/data/public-subjects.json", JSON.stringify(out, null, 1) + "\n");
+writeFileSync("src/data/branch-counts.json", JSON.stringify(perBranch, null, 1) + "\n");
 const total = (k) => out.reduce((n, s) => n + s[k].length, 0);
 console.log(`${out.length} subjects | notes ${total("notes")} | ppts ${total("ppts")} | papers ${total("papers")}`);
 if (unknown.size) console.log("Skipped (unknown subject):", [...unknown]);
