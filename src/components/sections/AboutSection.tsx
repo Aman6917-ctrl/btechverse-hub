@@ -7,16 +7,27 @@ import { EASE } from "@/components/motion/primitives";
 const team = [
   {
     name: "Aman Verma",
-    role: "Cofounder & Developer",
+    role: "Founder & Developer",
     image: "/team/aman-verma.png",
+    imageClass: "object-[18%_12%]",
     college: "RCOEM",
     note: "Built this so you get notes without the struggle and real mentors to guide your future.",
   },
   {
-    name: "Yash Chaudary",
-    role: "Cofounder",
+    name: "Yash Chaudhari",
+    role: "Cofounder & Developer",
+    image: "/team/yash-chaudhari.jpg",
+    imageClass: "origin-[50%_28%] scale-[1.6]",
     college: "",
     note: "Building Btechverse with Aman so students get notes, mentors and a place to study together.",
+  },
+  {
+    name: "Sujal Pandey",
+    role: "Developer",
+    image: "/team/sujal-pandey.jpg",
+    imageClass: "origin-[50%_35%] scale-[1.5]",
+    college: "",
+    note: "Developing Btechverse so it stays fast, simple and useful for every student.",
   },
 ];
 
@@ -177,7 +188,7 @@ export function AboutSection() {
                       <img
                         src={member.image}
                         alt={member.name}
-                        className="absolute inset-0 h-full w-full object-cover object-[18%_12%]"
+                        className={`absolute inset-0 h-full w-full object-cover ${member.imageClass}`}
                         loading="lazy"
                       />
                     ) : (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { animate, motion } from "framer-motion";
-import logoImage from "@/assets/logo.png";
+import { Logo } from "@/components/Logo";
 import { EASE } from "@/components/motion/primitives";
 
 /** Full-screen ink curtain with a counter. Lifts to reveal the page. */
@@ -44,14 +44,7 @@ export function Preloader({ onReveal, onDone }: { onReveal: () => void; onDone: 
       </div>
 
       <div className="flex flex-col items-start gap-6">
-        <motion.img
-          src={logoImage}
-          alt=""
-          className="h-14 w-auto rounded-xl"
-          initial={{ opacity: 0, scale: 0.8, rotate: -8 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ duration: 0.8, ease: EASE }}
-        />
+        <Logo className="h-14 w-14" />
         <p className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.04em] sm:text-7xl md:text-8xl">
           <span className="block overflow-hidden">
             <motion.span className="block" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.1, ease: EASE }}>

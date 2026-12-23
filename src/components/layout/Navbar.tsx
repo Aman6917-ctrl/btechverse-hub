@@ -4,7 +4,7 @@ import { Menu, X, ArrowRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import logoImage from "@/assets/logo.png";
+import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -116,7 +116,7 @@ export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean })
     >
       <nav className="container flex h-16 items-center justify-between gap-4" aria-label="Primary">
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Btechverse home">
-          <img src={logoImage} alt="" className="h-8 w-auto rounded-md" />
+          <Logo className="h-8 w-8" />
           <span className="font-display text-[1.125rem] font-semibold tracking-tight text-foreground">
             Btech<span className="text-primary">verse</span>
           </span>

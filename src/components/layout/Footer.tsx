@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EASE } from "@/components/motion/primitives";
-import logoImage from "@/assets/logo.png";
+import { Logo } from "@/components/Logo";
 
 const links = {
   Resources: [
@@ -83,7 +83,7 @@ export function Footer() {
           <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
             <div className="col-span-2 md:col-span-1">
               <Link to="/" className="inline-flex items-center gap-2.5" aria-label="Btechverse home">
-                <img src={logoImage} alt="" className="h-8 w-auto" />
+                <Logo className="h-8 w-8" />
                 <span className="font-display text-lg font-semibold tracking-tight">
                   Btech<span className="text-primary">verse</span>
                 </span>
