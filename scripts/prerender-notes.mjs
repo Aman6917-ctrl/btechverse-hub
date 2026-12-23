@@ -20,7 +20,8 @@ function write(path, title, description, body) {
         `<meta name="description" content="${esc(description)}" />\n<meta property="og:title" content="${esc(title)}" />\n<meta property="og:description" content="${esc(description)}" />\n<meta property="og:url" content="${url}" />\n<link rel="canonical" href="${url}" />\n</head>`,
     )
     .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
-  const file = join("dist", path, "index.html");
+  // "<path>.html" is served at "<path>" without a redirect, matching the canonical URL.
+  const file = join("dist", `${path}.html`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
 }
