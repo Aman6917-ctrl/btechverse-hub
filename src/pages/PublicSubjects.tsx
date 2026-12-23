@@ -4,7 +4,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import NotFound from "@/pages/NotFound";
-import { publicSubjects, type PublicSubject } from "@/lib/public-subjects";
+import { publicSubjects, type SubjectPageData } from "@/lib/public-subjects";
 
 const Shell = ({ title, children }: { title: string; children: React.ReactNode }) => {
   useEffect(() => {
@@ -26,15 +26,18 @@ const Shell = ({ title, children }: { title: string; children: React.ReactNode }
 
 function Files({ heading, titles }: { heading: string; titles: string[] }) {
   if (!titles.length) return null;
+  const counts = new Map<string, number>();
+  for (const title of titles) counts.set(title, (counts.get(title) ?? 0) + 1);
   return (
     <section className="mt-10">
       <h2 className="text-xl font-semibold">
         {heading} ({titles.length})
       </h2>
       <ul className="mt-3 divide-y divide-border">
-        {titles.map((title, i) => (
-          <li key={`${title}-${i}`} className="py-3 text-muted-foreground">
+        {[...counts].map(([title, n]) => (
+          <li key={title} className="py-3 text-muted-foreground">
             {title}
+            {n > 1 ? ` (${n} files)` : ""}
           </li>
         ))}
       </ul>
@@ -42,17 +45,21 @@ function Files({ heading, titles }: { heading: string; titles: string[] }) {
   );
 }
 
-function SubjectPage({ subject }: { subject: PublicSubject }) {
+function SubjectPage({ subject }: { subject: SubjectPageData }) {
   return (
-    <Shell title={`${subject.subject} notes and PYQs (${subject.branch})`}>
+    <Shell title={`${subject.subject} notes and PYQs`}>
       <Link to="/notes" className="text-sm text-muted-foreground hover:text-foreground">
         ← All subjects
       </Link>
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight">{subject.subject} notes and PYQs</h1>
-      <p className="mt-3 text-muted-foreground">{subject.branchName}</p>
-      <Button size="lg" className="mt-6" asChild>
-        <Link to={`/branch/${encodeURIComponent(subject.branch)}`}>Log in free to open the files</Link>
-      </Button>
+      <p className="mt-6 text-sm text-muted-foreground">Log in free and open your branch:</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {subject.branches.map((branch) => (
+          <Button key={branch.code} asChild>
+            <Link to={`/branch/${encodeURIComponent(branch.code)}`}>{branch.name}</Link>
+          </Button>
+        ))}
+      </div>
       <Files heading="Notes" titles={subject.notes} />
       <Files heading="Previous year papers" titles={subject.papers} />
       <Files heading="Presentations" titles={subject.ppts} />
@@ -61,16 +68,15 @@ function SubjectPage({ subject }: { subject: PublicSubject }) {
 }
 
 export default function PublicSubjects() {
-  const { branch, subject } = useParams();
-  if (branch) {
-    const match = publicSubjects.find((s) => s.branchSlug === branch && s.slug === subject);
+  const { subject } = useParams();
+  if (subject) {
+    const match = publicSubjects.find((s) => s.slug === subject);
     return match ? <SubjectPage subject={match} /> : <NotFound />;
   }
-  const branches = [...new Set(publicSubjects.map((s) => s.branch))];
   return (
     <Shell title="B.Tech notes and PYQs by subject">
       <h1 className="font-display text-4xl font-semibold tracking-tight">Notes and PYQs by subject</h1>
-      {!branches.length && (
+      {!publicSubjects.length && (
         <p className="mt-6 text-muted-foreground">
           The subject list is being prepared. Meanwhile,{" "}
           <Link to="/#branches" className="text-primary underline">
@@ -79,23 +85,15 @@ export default function PublicSubjects() {
           .
         </p>
       )}
-      {branches.map((code) => {
-        const list = publicSubjects.filter((s) => s.branch === code);
-        return (
-          <section key={code} className="mt-10">
-            <h2 className="text-xl font-semibold">{list[0].branchName}</h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {list.map((s) => (
-                <li key={s.slug}>
-                  <Link to={`/notes/${s.branchSlug}/${s.slug}`} className="surface block px-4 py-2 hover:text-primary">
-                    {s.subject}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      <ul className="mt-8 flex flex-wrap gap-2">
+        {publicSubjects.map((s) => (
+          <li key={s.slug}>
+            <Link to={`/notes/${s.slug}`} className="surface block px-4 py-2 hover:text-primary">
+              {s.subject}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Shell>
   );
 }

@@ -86,7 +86,7 @@ const App = () => (
             <Route path="/interview-prep/:company/:type" element={<ProtectedRoute><InterviewPrepQuestions /></ProtectedRoute>} />
             <Route path="/upload" element={<ProtectedRoute><UploadPage /></ProtectedRoute>} />
             <Route path="/notes" element={<PublicSubjects />} />
-            <Route path="/notes/:branch/:subject" element={<PublicSubjects />} />
+            <Route path="/notes/:subject" element={<PublicSubjects />} />
             <Route path="/privacy" element={<Legal page="privacy" />} />
             <Route path="/terms" element={<Legal page="terms" />} />
             <Route path="/refund-policy" element={<Legal page="refunds" />} />

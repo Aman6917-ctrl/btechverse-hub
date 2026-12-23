@@ -28,16 +28,23 @@ function write(path, title, description, body) {
 const list = (heading, titles) =>
   titles.length ? `<h2>${heading}</h2><ul>${titles.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
 
+const count = (items, word) => items.length && `${items.length} ${word}${items.length > 1 ? "s" : ""}`;
+
 const urls = ["/"];
 if (subjects.length) {
   for (const s of subjects) {
-    const path = `/notes/${s.branchSlug}/${s.slug}`;
+    const path = `/notes/${s.slug}`;
     urls.push(path);
+    const facts = [
+      count(s.notes, "note"),
+      count(s.papers, "previous year paper"),
+      count(s.ppts, "presentation"),
+    ].filter(Boolean);
     write(
       path,
-      `${s.subject} notes and PYQs (${s.branch}) | Btechverse`,
-      `${s.subject} for ${s.branchName}: ${s.notes.length} notes, ${s.papers.length} previous year papers. Free for B.Tech students.`,
-      `<main><h1>${esc(s.subject)} notes and PYQs</h1><p>${esc(s.branchName)}</p>${list("Notes", s.notes)}${list("Previous year papers", s.papers)}${list("Presentations", s.ppts)}<p><a href="/notes">All subjects</a></p></main>`,
+      `${s.subject} notes and PYQs | Btechverse`,
+      `${s.subject}: ${facts.join(", ")}. Free for B.Tech students.`,
+      `<main><h1>${esc(s.subject)} notes and PYQs</h1>${list("Notes", s.notes)}${list("Previous year papers", s.papers)}${list("Presentations", s.ppts)}<p><a href="/notes">All subjects</a></p></main>`,
     );
   }
   urls.push("/notes");
@@ -45,7 +52,7 @@ if (subjects.length) {
     "/notes",
     "B.Tech notes and PYQs by subject | Btechverse",
     "Browse free B.Tech notes and previous year papers by branch and subject.",
-    `<main><h1>Notes and PYQs by subject</h1><ul>${subjects.map((s) => `<li><a href="/notes/${s.branchSlug}/${s.slug}">${esc(s.subject)} (${esc(s.branch)})</a></li>`).join("")}</ul></main>`,
+    `<main><h1>Notes and PYQs by subject</h1><ul>${subjects.map((s) => `<li><a href="/notes/${s.slug}">${esc(s.subject)}</a></li>`).join("")}</ul></main>`,
   );
 }
 

@@ -34,7 +34,7 @@ export function ExportSubjects() {
     <div className="surface mt-6 p-5">
       <p className="font-semibold">Public subject pages</p>
       <p className="mt-1 text-sm text-muted-foreground">
-        Download subject names and file titles (no file links). Save it as src/data/public-subjects.json and deploy.
+        Download subject names and file titles (no file links). Then run node scripts/import-subjects.mjs on the file and deploy.
       </p>
       <Button type="button" variant="outline" className="mt-3" onClick={exportList} disabled={busy}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}

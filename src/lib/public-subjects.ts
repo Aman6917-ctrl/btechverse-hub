@@ -66,4 +66,14 @@ export function buildCatalogue(
   return [...map.values()].sort((a, b) => a.branch.localeCompare(b.branch) || a.subject.localeCompare(b.subject));
 }
 
-export const publicSubjects = data as PublicSubject[];
+/** One cleaned subject as written by scripts/import-subjects.mjs. */
+export interface SubjectPageData {
+  subject: string;
+  slug: string;
+  branches: { code: string; name: string }[];
+  notes: string[];
+  ppts: string[];
+  papers: string[];
+}
+
+export const publicSubjects = data as SubjectPageData[];

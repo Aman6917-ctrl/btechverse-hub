@@ -1,1 +1,1018 @@
-[]
+[
+ {
+  "subject": "Artificial Intelligence",
+  "slug": "artificial-intelligence",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "AI HANDWRITTEN NOTES",
+   "Artificial Intigellence Handwritten"
+  ],
+  "ppts": [],
+  "papers": [
+   "AI",
+   "AI",
+   "AI MS 22",
+   "AI MS-23",
+   "AI MS-23",
+   "AI-RS 23",
+   "AI-RS 23",
+   "Artificial Intigellience MS-22"
+  ]
+ },
+ {
+  "subject": "Bioinformatics",
+  "slug": "bioinformatics",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "BIO INFORMATICS MW-24"
+  ]
+ },
+ {
+  "subject": "Business and Web Analytics",
+  "slug": "business-and-web-analytics",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "BUSINESS AND WEB ANALYTICS MW-24"
+  ]
+ },
+ {
+  "subject": "Business Communication",
+  "slug": "business-communication",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "BUSINESS COMMUNICATION",
+   "BUSINESS COMMUNICATION RS-24",
+   "Business Comunication MW-19"
+  ]
+ },
+ {
+  "subject": "Cloud Computing",
+  "slug": "cloud-computing",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Cloud Computing",
+   "Cloud Computing Handwritten"
+  ],
+  "ppts": [],
+  "papers": [
+   "CLOUD COMPUTING MW-24"
+  ]
+ },
+ {
+  "subject": "Compiler Design",
+  "slug": "compiler-design",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Complier Design Handwritten"
+  ],
+  "ppts": [],
+  "papers": []
+ },
+ {
+  "subject": "Computer Architecture",
+  "slug": "computer-architecture",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Computer Architecture Handwritten"
+  ],
+  "ppts": [],
+  "papers": []
+ },
+ {
+  "subject": "Computer Networks",
+  "slug": "computer-networks",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "CN IMP NOTES",
+   "Computer Networks IMP"
+  ],
+  "ppts": [],
+  "papers": [
+   "COMPUTER NETWORKS MW-18",
+   "COMPUTER NETWORKS RS-19",
+   "COMPUTER NETWORKS RW-17",
+   "COMPUTER NETWORKS RW-18",
+   "COMPUTER NETWORKS RW-19"
+  ]
+ },
+ {
+  "subject": "Computer Vision",
+  "slug": "computer-vision",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "Computer Vision 25"
+  ]
+ },
+ {
+  "subject": "Customer Relationship Management",
+  "slug": "customer-relationship-management",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "CRM MW24",
+   "CUSTOMER RELATIONSHIP MANAGEMENT MW-24"
+  ]
+ },
+ {
+  "subject": "Cyber Laws and Ethics in IT",
+  "slug": "cyber-laws-and-ethics-in-it",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Cyber Law Ethics Imp quest"
+  ],
+  "ppts": [],
+  "papers": [
+   "CYBER LAWS AND ETHICS IN IT RS-24",
+   "CYBER LAWS AND ETHICS IN IT RS-24",
+   "CYBER LAWS AND ETHICS IN IT RW-22"
+  ]
+ },
+ {
+  "subject": "Data Analytics and Visualization",
+  "slug": "data-analytics-and-visualization",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "DATA ANALYTICS AND VISUALIZATION MW-24"
+  ]
+ },
+ {
+  "subject": "Data Engineering",
+  "slug": "data-engineering",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "Data Engineering MS-24",
+   "Data Engineering MS-24"
+  ]
+ },
+ {
+  "subject": "Data Mining and Warehousing",
+  "slug": "data-mining-and-warehousing",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "DATA MINING AND WAREHOUSE MS-24",
+   "Data mining and warehousing",
+   "DMW",
+   "DMW MS24"
+  ]
+ },
+ {
+  "subject": "Data Structures and Algorithms",
+  "slug": "data-structures-and-algorithms",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "DATA STRUCTURE UNIT1",
+   "DATA STRUCTURE UNIT2",
+   "DATA STRUCTURE UNIT3",
+   "DATA STRUCTURE UNIT4"
+  ],
+  "ppts": [
+   "TIME COMPLEXITY",
+   "TIME COMPLEXITY ANALYSIS"
+  ],
+  "papers": [
+   "DATA STRUCTURE AND ALGORITHMS MW-23",
+   "DATA STRUCTURE AND ALGORITHMS MW-23",
+   "DATA STRUCTURE AND ALGORITHMS RW-22",
+   "DATA STRUCTURES / DATA STRUCTURE AND ALGORITHMS RS-24",
+   "DATA STRUCTURES / DATA STRUCTURE AND ALGORITHMS RW-22",
+   "DATA STRUCTURES AND ALGORITHMS MW-19",
+   "DATA STRUCTURES AND ALGORITHMS RS-24",
+   "Data structures MW-23",
+   "DATA STRUCTURES RS-24"
+  ]
+ },
+ {
+  "subject": "Database Management Systems",
+  "slug": "database-management-systems",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "DBMS",
+   "DBMS FOR CSE",
+   "DBMS UNIT2 AIML"
+  ],
+  "ppts": [],
+  "papers": [
+   "DATABASE MANAGEMENT SYSTEM MW-23",
+   "DATABASE MANAGEMENT SYSTEM RS-24",
+   "DATABASE MANAGEMENT SYSTEM RW-18",
+   "DATABASE MANAGEMENT SYSTEM RW-19",
+   "DATABASE MANAGEMENT SYSTEMS MW-22",
+   "DATABASE MANAGEMENT SYSTEMS RW-23"
+  ]
+ },
+ {
+  "subject": "Deep Learning",
+  "slug": "deep-learning",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "DEEP LEARNING MS-23",
+   "Deepl Learning"
+  ]
+ },
+ {
+  "subject": "Deep Learning and its Applications",
+  "slug": "deep-learning-and-its-applications",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "DEEP LEARNING AND ITS APPLICATIONS MW-24"
+  ]
+ },
+ {
+  "subject": "Design and Analysis of Algorithms",
+  "slug": "design-and-analysis-of-algorithms",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "DAA ALGORITHMS",
+   "DAA UNIT 1",
+   "DAA UNIT 2",
+   "DAA UNIT 3",
+   "DAA UNIT 4",
+   "DAA UNIT 5",
+   "DAA UNIT 6"
+  ],
+  "ppts": [],
+  "papers": [
+   "DAA PREVIOUS YEAR PPR",
+   "DAA PREVIOUS YEAR PPR",
+   "DAA PREVIOUS YEAR PPR",
+   "DAA PREVIOUS YEAR PPR",
+   "DAA PREVIOUS YEAR PPR",
+   "DAA PREVIOUS YEAR PPR"
+  ]
+ },
+ {
+  "subject": "Design Patterns",
+  "slug": "design-patterns",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Design Pattern"
+  ],
+  "ppts": [],
+  "papers": []
+ },
+ {
+  "subject": "Digital Image and Video Processing",
+  "slug": "digital-image-and-video-processing",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "FUNDAMENTAL OF DIGITAL IMAGE AND VIDEO PROCESSING Ms-24",
+   "FUNDAMENTALS OF DIGITAL IMAGE AND VIDEO PROCESSING MS-23"
+  ]
+ },
+ {
+  "subject": "Internet of Things",
+  "slug": "internet-of-things",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "INTRODUCTION TO IOT",
+   "INTRODUCTION TO IOT",
+   "INTRODUCTION TO IOT UNIT -2",
+   "INTRODUCTION TO IOT UNIT -3",
+   "INTRODUCTION TO IOT UNIT -4",
+   "INTRODUCTION TO IOT UNIT -5",
+   "iot"
+  ],
+  "ppts": [],
+  "papers": []
+ },
+ {
+  "subject": "Linear Algebra",
+  "slug": "linear-algebra",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   },
+   {
+    "code": "ECE",
+    "name": "Electronics & Communication"
+   }
+  ],
+  "notes": [
+   "Linear Algebra Handwritten"
+  ],
+  "ppts": [],
+  "papers": []
+ },
+ {
+  "subject": "Linear Algebra and Statistics",
+  "slug": "linear-algebra-and-statistics",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "LINEAR ALGEBRA AND STATISTICS",
+   "LINEAR ALGEBRA AND STATISTICS MW-19",
+   "LINEAR ALGEBRA AND STATISTICS RS-24",
+   "LINEAR ALGEBRA AND STATISTICS RW-22",
+   "LINEAR ALGEBRA AND STATISTICS RW-22",
+   "Linear Algebra and statistics RW-23"
+  ]
+ },
+ {
+  "subject": "Machine Learning",
+  "slug": "machine-learning",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "ML HANDWRITTEN"
+  ],
+  "ppts": [],
+  "papers": [
+   "MACHINE LEARNING",
+   "MACHINE LEARNING MS-24",
+   "MACHINE LEARNING MW-22",
+   "MACHINE LEARNING MW-23",
+   "MACHINE LEARNING RS-24",
+   "ML UT1 PAPER",
+   "ML UT1 PAPER WITH SOLN"
+  ]
+ },
+ {
+  "subject": "Mathematics for Data Science",
+  "slug": "mathematics-for-data-science",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "MATHEMATICS FOR DATA SCIENCE",
+   "MATHEMATICS FOR DATA SCIENCE RS-24",
+   "MATHEMATICS FOR DATA SCIENCE RW-21",
+   "MATHEMATICS FOR DATA SCIENCE RW-22",
+   "MATHEMATICS FOR DATA SCIENCE RW-22",
+   "MATHEMATICS FOR DATA SCIENCE RW-23"
+  ]
+ },
+ {
+  "subject": "Matrices",
+  "slug": "matrices",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Matrices Maths"
+  ],
+  "ppts": [],
+  "papers": []
+ },
+ {
+  "subject": "Microcontroller Design",
+  "slug": "microcontroller-design",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [],
+  "ppts": [],
+  "papers": [
+   "MICROCONTROLLER DESIGN MW-22",
+   "MICROCONTROLLER DESIGN MW-23",
+   "MICROCONTROLLER DESIGN RS-24"
+  ]
+ },
+ {
+  "subject": "Natural Language Processing",
+  "slug": "natural-language-processing",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "NLP",
+   "NLP HANDWRITTEN NOTES"
+  ],
+  "ppts": [
+   "NLP MS-24"
+  ],
+  "papers": [
+   "NLP - MS-23"
+  ]
+ },
+ {
+  "subject": "Object Oriented Programming",
+  "slug": "object-oriented-programming",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   },
+   {
+    "code": "ECE",
+    "name": "Electronics & Communication"
+   }
+  ],
+  "notes": [
+   "OOPS HANDWRITTEN"
+  ],
+  "ppts": [],
+  "papers": [
+   "OOPS QUESTION BANK"
+  ]
+ },
+ {
+  "subject": "Operating Systems",
+  "slug": "operating-systems",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Operating System Handwritten"
+  ],
+  "ppts": [],
+  "papers": [
+   "OPERATING SYSTEMS",
+   "OPERATING SYSTEMS MS-22",
+   "OPERATING SYSTEMS MS-23",
+   "OPERATING SYSTEMS MS-24",
+   "OPERATING SYSTEMS RS-24",
+   "OPERATING SYSTEMS RW-21"
+  ]
+ },
+ {
+  "subject": "Probability and Statistics",
+  "slug": "probability-and-statistics",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "probability and Statistics"
+  ],
+  "ppts": [],
+  "papers": []
+ },
+ {
+  "subject": "Software Engineering",
+  "slug": "software-engineering",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Software Engg Unit 2",
+   "Software Engineering Handwritten"
+  ],
+  "ppts": [
+   "SOFTWARE ENGINEERING UNIT-1",
+   "SOFTWARE ENGINEERING UNIT-2",
+   "SOFTWARE ENGINEERING UNIT-3",
+   "SOFTWARE ENGINEERING UNIT-4",
+   "SOFTWARE ENGINEERING UNIT-5",
+   "SOFTWARE ENGINEERING UNIT-6"
+  ],
+  "papers": [
+   "SOFTWARE ENGINEERING MW-19",
+   "SOFTWARE ENGINEERING RW-19"
+  ]
+ },
+ {
+  "subject": "Theory of Computation",
+  "slug": "theory-of-computation",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "TOC UNIT 1",
+   "TOC UNIT 2",
+   "TOC UNIT1",
+   "TOC UNIT2",
+   "TOC UNIT3",
+   "TOC UNIT4",
+   "TOC UNIT5",
+   "TOC UNIT6"
+  ],
+  "ppts": [],
+  "papers": [
+   "THEORY OF COMPUTATION RS-24",
+   "THEORY OF COMPUTATION RS-24",
+   "TOC - RS-22",
+   "TOC MS-19",
+   "TOC-MW-23"
+  ]
+ },
+ {
+  "subject": "Vector Spaces",
+  "slug": "vector-spaces",
+  "branches": [
+   {
+    "code": "AI/ML",
+    "name": "AI & Machine Learning"
+   },
+   {
+    "code": "CS",
+    "name": "Cyber Security"
+   },
+   {
+    "code": "CSE",
+    "name": "Computer Science Engineering"
+   },
+   {
+    "code": "DS",
+    "name": "Data Science"
+   }
+  ],
+  "notes": [
+   "Vector Spaces"
+  ],
+  "ppts": [],
+  "papers": []
+ }
+]
