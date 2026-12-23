@@ -84,10 +84,10 @@ export default function StudyRoomHub() {
       <Navbar />
       <main className="flex-1 container max-w-lg mx-auto px-4 py-12 pt-24">
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary mb-3">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-accent text-accent-foreground mb-4">
             <Users className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2 tracking-tight">Group study rooms</h1>
+          <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-3 tracking-[-0.04em] leading-[1.05]">Group <span className="font-serif font-normal italic">study rooms</span></h1>
           <p className="text-muted-foreground text-sm md:text-base max-w-md mx-auto">
             Create a room, share the code, and study together—chat in the room, video in our built-in meeting.
           </p>

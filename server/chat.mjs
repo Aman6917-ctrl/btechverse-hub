@@ -32,9 +32,10 @@ function parseBody(body) {
     .filter((m) => m && (m.role === "user" || m.role === "assistant"))
     .map((m) => ({
       role: m.role,
-      content: String(m.content || ""),
+      content: String(m.content || "").slice(0, 8000),
     }))
-    .filter((m) => m.content.trim().length > 0);
+    .filter((m) => m.content.trim().length > 0)
+    .slice(-30);
   const systemText =
     (systemMsg && systemMsg.content) ||
     (typeof data.system === "string" ? data.system : null) ||
@@ -43,8 +44,9 @@ function parseBody(body) {
     data,
     chatMessages,
     systemText,
-    maxTokens: data.max_tokens ?? 800,
-    temperature: data.temperature ?? 0.7,
+    // Cost limits are decided here, never by the caller.
+    maxTokens: Math.min(Math.max(Number(data.max_tokens) || 800, 1), 1200),
+    temperature: Math.min(Math.max(Number(data.temperature ?? 0.7) || 0, 0), 1),
   };
 }
 
@@ -86,9 +88,7 @@ async function chatAnthropic({ apiKey, model, systemText, chatMessages, maxToken
     const err = result?.error?.message ?? result?.error ?? `HTTP ${res.status}`;
     console.error("[Anthropic]", res.status, result?.error || result);
     const msg =
-      res.status === 401 || res.status === 403
-        ? "Claude API key invalid. Check ANTHROPIC_API_KEY on Render."
-        : String(err);
+      "The AI is unavailable right now. Please try again in a moment.";
     return { statusCode: 200, body: JSON.stringify({ content: null, error: msg }) };
   }
 
@@ -122,9 +122,7 @@ async function chatOpenRouter({ apiKey, model, systemText, chatMessages, maxToke
     const err = result?.error?.message ?? result?.error ?? result?.message ?? `HTTP ${res.status}`;
     console.error("[OpenRouter]", res.status, result?.error || result);
     const msg =
-      res.status === 401
-        ? "OpenRouter: key invalid or out of credits."
-        : String(err);
+      "The AI is unavailable right now. Please try again in a moment.";
     return { statusCode: 200, body: JSON.stringify({ content: null, error: msg }) };
   }
 
@@ -146,7 +144,7 @@ export async function handleChat(body) {
     if (anthropicKey) {
       return await chatAnthropic({
         apiKey: anthropicKey,
-        model: data.data.model || process.env.ANTHROPIC_MODEL || DEFAULT_CLAUDE_MODEL,
+        model: process.env.ANTHROPIC_MODEL || DEFAULT_CLAUDE_MODEL,
         systemText: data.systemText,
         chatMessages: data.chatMessages,
         maxTokens: data.maxTokens,
@@ -160,14 +158,14 @@ export async function handleChat(body) {
         statusCode: 200,
         body: JSON.stringify({
           content: null,
-          error: "ANTHROPIC_API_KEY not set on the server.",
+          error: "The AI is not set up yet. Please try again later.",
         }),
       };
     }
 
     return await chatOpenRouter({
       apiKey: openRouterKey,
-      model: data.data.model || process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
+      model: process.env.OPENROUTER_MODEL || DEFAULT_OPENROUTER_MODEL,
       systemText: data.systemText,
       chatMessages: data.chatMessages,
       maxTokens: data.maxTokens,

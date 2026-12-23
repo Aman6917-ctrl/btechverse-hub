@@ -1,7 +1,9 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Star, Zap, Coffee, Heart, Sparkles } from "lucide-react";
+import { useRef } from "react";
+import { motion, useMotionTemplate, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, Sparkles, CalendarCheck, Search, FileText, FileClock, Presentation, Download, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStudentCount } from "@/lib/student-count";
+import { CountUp, EASE, Magnetic, Typewriter, WordReveal, usePointerParallax } from "@/components/motion/primitives";
 
 // Company logos
 import oracleLogo from "@/assets/logos/oracle.png";
@@ -40,293 +42,326 @@ const companyLogos = [
   { name: "NVIDIA", logo: NVIDIA_LOGO_URL },
 ];
 
-export function HeroSection() {
-  const studentCount = useStudentCount();
+const sidebar = [
+  { code: "CSE", active: true },
+  { code: "AI/ML" },
+  { code: "DS" },
+  { code: "ECE" },
+  { code: "ME" },
+];
+
+const files = [
+  { icon: FileText, title: "Data Structures: Unit 3", meta: "Notes · 45 pages", tag: "Top rated" },
+  { icon: FileClock, title: "DBMS PYQ 2019–2024", meta: "Papers · with solutions", tag: "Exam ready" },
+  { icon: Presentation, title: "OS: Process Scheduling", meta: "Slides · 32 slides", tag: "Free" },
+  { icon: FileText, title: "Computer Networks: OSI", meta: "Notes · 28 pages", tag: "Free" },
+];
+
+function AppWindow() {
   return (
-    <section className="min-h-screen flex flex-col justify-center pt-20 pb-2 relative overflow-hidden">
-      {/* Soft animated gradient mesh */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          className="absolute -top-24 -left-24 w-[min(70vw,28rem)] h-[min(70vw,28rem)] rounded-full bg-primary/[0.14] blur-3xl"
-          animate={{ x: [0, 28, 0], y: [0, 18, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute top-1/4 -right-16 w-[min(62vw,26rem)] h-[min(62vw,26rem)] rounded-full bg-accent/[0.11] blur-3xl"
-          animate={{ x: [0, -22, 0], y: [0, 28, 0] }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute bottom-[10%] left-1/3 w-[min(48vw,18rem)] h-[min(48vw,18rem)] rounded-full bg-primary/[0.09] blur-3xl"
-          animate={{ scale: [1, 1.06, 1], opacity: [0.55, 0.85, 0.55] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </div>
-      {/* Subtle background pattern */}
-      <div className="absolute inset-0 bg-dots opacity-30" />
-      
-      {/* Hand-drawn style decorative elements */}
-      <div className="absolute top-28 right-[8%] hidden lg:block">
-        <motion.div
-          initial={{ opacity: 0, rotate: -10 }}
-          animate={{ opacity: 1, rotate: 0 }}
-          transition={{ delay: 0.8, type: "spring" }}
-          className="sticker"
-        >
-          <Zap className="h-3 w-3" />
-          100% FREE
-        </motion.div>
-      </div>
-      
-      <div className="absolute top-1/3 right-[12%] hidden lg:block">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1 }}
-          className="w-16 h-16 border-2 border-dashed border-primary/40 rounded-full flex items-center justify-center"
-        >
-          <span className="text-2xl">📚</span>
-        </motion.div>
+    <div className="overflow-hidden rounded-[1.25rem] border border-border bg-card shadow-xl ring-1 ring-foreground/5">
+      {/* Title bar */}
+      <div className="flex items-center gap-3 border-b border-border bg-muted/60 px-4 py-3">
+        <div className="flex gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+        </div>
+        <div className="mx-auto flex h-7 w-full max-w-xs items-center justify-center rounded-md bg-background text-[11px] text-muted-foreground shadow-xs">
+          btechverse.online/branch/CSE
+        </div>
+        <div className="w-12" />
       </div>
 
-      <div className="absolute bottom-1/3 left-[5%] hidden lg:block">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2 }}
-          className="sticker-outline text-[10px]"
-          style={{ transform: 'rotate(3deg)' }}
-        >
-          <Coffee className="h-3 w-3" />
-          CRAFTED FOR STUDENTS
-        </motion.div>
-      </div>
+      <div className="grid min-h-[22rem] grid-cols-1 md:grid-cols-[9rem_1fr] lg:grid-cols-[9rem_1fr_17rem]">
+        {/* Sidebar */}
+        <aside className="hidden border-r border-border bg-muted/30 p-3 md:block">
+          <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Branches</p>
+          <ul className="space-y-0.5">
+            {sidebar.map((b, i) => (
+              <motion.li
+                key={b.code}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 1 + i * 0.07, duration: 0.5, ease: EASE }}
+                className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium ${
+                  b.active ? "bg-card text-foreground shadow-xs ring-1 ring-border" : "text-muted-foreground"
+                }`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${b.active ? "bg-primary" : "bg-border"}`} />
+                {b.code}
+              </motion.li>
+            ))}
+          </ul>
+        </aside>
 
-      {/* Squiggly arrow pointing to CTA - hand drawn feel */}
-      <svg className="absolute bottom-[30%] right-[25%] w-24 h-24 text-accent hidden xl:block" viewBox="0 0 100 100" fill="none">
-        <motion.path
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ delay: 1.5, duration: 1 }}
-          d="M10 80 Q 30 20, 50 50 T 90 20"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray="5 5"
-        />
-      </svg>
-      
-      <div className="container relative">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <div className="max-w-xl">
-            {/* Handwritten style badge */}
+        {/* Main list */}
+        <div className="p-4 sm:p-5">
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
+            <Search className="h-3.5 w-3.5" />
+            <Typewriter text="binary search notes" startDelay={1200} speed={55} className="text-foreground" />
+          </div>
+          <ul className="space-y-2">
+            {files.map((f, i) => (
+              <motion.li
+                key={f.title}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.1 + i * 0.1, duration: 0.6, ease: EASE }}
+                className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/30"
+              >
+                <span className="icon-tile h-9 w-9 rounded-lg">
+                  <f.icon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold text-foreground">{f.title}</p>
+                  <p className="text-[11px] text-muted-foreground">{f.meta}</p>
+                </div>
+                <span className="chip chip-primary hidden sm:inline-flex">{f.tag}</span>
+                <Download className="h-3.5 w-3.5 text-muted-foreground" />
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Study Buddy panel */}
+        <div className="hidden flex-col border-l border-border bg-muted/30 lg:flex">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Sparkles className="h-3 w-3" />
+            </span>
+            <span className="text-xs font-semibold">Study Buddy</span>
+            <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />
+          </div>
+          <div className="flex-1 space-y-3 p-4 text-[12px] leading-relaxed">
             <motion.div
-              initial={{ opacity: 0, y: 20, rotate: -2 }}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              className="inline-block mb-8"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.6, duration: 0.5, ease: EASE }}
+              className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3 py-2 text-primary-foreground"
             >
-              <span className="sticker-green-soft">
-                <Star className="h-3 w-3 fill-current" />
-                BY A STUDENT, FOR STUDENTS
-              </span>
+              Binary search samjhao
             </motion.div>
-
-            {/* Main Headline with sketch underline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.75rem] font-bold leading-[1.02] mb-6 text-balance tracking-tight"
-            >
-              Notes nahi milte?
-              <br />
-              <span className="underline-sketch text-gradient">Tension mat le.</span>
-            </motion.h1>
-
-            {/* Subheading with personality */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground max-w-xl mb-8 leading-relaxed"
-            >
-              Notes, PYQs, live study rooms, and a Study Buddy that explains like a senior — not a textbook.
-              <span className="inline-flex items-center gap-1 text-accent font-semibold ml-1">
-                <Sparkles className="h-4 w-4" />
-                Free.
-              </span>
-            </motion.p>
-
-            {/* CTA Buttons */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="flex flex-wrap gap-3 mb-6"
+              transition={{ delay: 2.2, duration: 0.5, ease: EASE }}
+              className="max-w-[92%] rounded-2xl rounded-bl-md border border-border bg-card px-3 py-2 text-muted-foreground shadow-xs"
             >
-              <Button size="lg" variant="default" className="btn-punch rounded-full h-12 px-7 text-base" asChild>
-                <a href="/#branches">Browse Resources<ArrowRight className="h-4 w-4 ml-1 inline" /></a>
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-full h-12 px-6 border-2 hover:border-primary hover:bg-primary/5 transition-all" asChild>
-                <a href="/study">Study rooms</a>
-              </Button>
-              <Button size="lg" variant="ghost" className="rounded-full h-12 px-5 text-muted-foreground hover:text-foreground" asChild>
-                <a href="/#ai-assistant">Try AI Assistant</a>
-              </Button>
-            </motion.div>
-            <p className="text-xs text-muted-foreground mb-12 tracking-wide uppercase">
-              No ads · One login · Mentors from product companies
-            </p>
-
-            {/* Stats in handcrafted cards */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="flex flex-wrap gap-4"
-            >
-              <div className="px-5 py-3 bg-primary/5 border-2 border-primary/20 rounded-2xl" style={{ transform: 'rotate(-1deg)' }}>
-                <p className="text-2xl font-bold text-primary">{studentCount.toLocaleString()}</p>
-                <p className="text-xs text-muted-foreground">Happy Students</p>
-              </div>
-              <div className="px-5 py-3 bg-accent/5 border-2 border-accent/20 rounded-2xl" style={{ transform: 'rotate(1deg)' }}>
-                <p className="text-2xl font-bold text-accent">1000+</p>
-                <p className="text-xs text-muted-foreground">Free Resources</p>
-              </div>
-              <div className="px-5 py-3 bg-muted border-2 border-border rounded-2xl" style={{ transform: 'rotate(-0.5deg)' }}>
-                <p className="text-2xl font-bold">15+</p>
-                <p className="text-xs text-muted-foreground">Mentors</p>
-              </div>
+              <Typewriter
+                text="Socho dictionary mein word dhoondh rahe ho. Beech se kholo, aadha hissa chhodo, repeat. That's O(log n)."
+                startDelay={2500}
+                speed={24}
+              />
             </motion.div>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-          {/* Right Side - Visual Stack */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
-            className="hidden lg:block relative"
+export function HeroSection() {
+  const studentCount = useStudentCount();
+  const windowRef = useRef<HTMLDivElement>(null);
+  const { x: px, y: py } = usePointerParallax();
+  const { scrollY } = useScroll();
+  const copyY = useTransform(scrollY, [0, 700], [0, -90]);
+  const copyOpacity = useTransform(scrollY, [0, 600], [1, 0.15]);
+
+  // Cursor-following light
+  const lightX = useTransform(px, (v) => `${(v + 0.5) * 100}%`);
+  const lightY = useTransform(py, (v) => `${(v + 0.5) * 100}%`);
+  const light = useMotionTemplate`radial-gradient(560px circle at ${lightX} ${lightY}, hsl(var(--accent) / 0.13), transparent 65%)`;
+
+  // Window tilts up from the floor as it scrolls into view
+  const { scrollYProgress } = useScroll({ target: windowRef, offset: ["start 0.98", "start 0.25"] });
+  const scrollRotX = useTransform(scrollYProgress, [0, 1], [24, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
+  const mouseRotY = useTransform(px, [-0.5, 0.5], [-5, 5]);
+  const mouseRotX = useTransform(py, [-0.5, 0.5], [3, -3]);
+  const rotateX = useTransform([scrollRotX, mouseRotX], ([a, b]: number[]) => a + b);
+
+  const toastX = useTransform(px, [-0.5, 0.5], [18, -18]);
+  const chipX = useTransform(px, [-0.5, 0.5], [-22, 22]);
+  const orbY = useTransform(py, [-0.5, 0.5], [-14, 14]);
+
+  const stats = [
+    { to: studentCount, suffix: "", label: "Students" },
+    { to: 1000, suffix: "+", label: "Free resources" },
+    { to: 15, suffix: "+", label: "Mentors" },
+  ];
+
+  return (
+    <section className="dark relative overflow-hidden rounded-b-[2rem] bg-background pt-28 text-foreground md:rounded-b-[3.5rem] md:pt-36">
+      {/* Atmosphere */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute inset-0 bg-grid bg-fade-mask opacity-60" />
+        <div className="aurora-a absolute right-[4%] top-[-9rem] h-[30rem] w-[30rem] rounded-full bg-accent/20 blur-[110px]" />
+        <div className="aurora-b absolute left-[-6%] top-[8rem] h-[26rem] w-[26rem] rounded-full bg-primary/10 blur-[110px]" />
+        <motion.div className="absolute inset-0" style={{ background: light }} />
+      </div>
+
+      <div className="container relative">
+        <motion.div style={{ y: copyY, opacity: copyOpacity }}>
+        <motion.a
+          href="/study"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: EASE }}
+          className="group mb-8 inline-flex items-center gap-2 rounded-full border border-foreground/20 py-1 pl-1 pr-3.5 text-[13px] font-medium text-foreground/80 transition-colors hover:border-accent/60"
+        >
+          <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-foreground">New</span>
+          Live study rooms are here
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        </motion.a>
+
+        <h1 className="text-[3.1rem] font-semibold leading-[0.92] tracking-[-0.04em] sm:text-8xl lg:text-[7.4rem] xl:text-[9rem]">
+          <span className="block">
+            <WordReveal text="Notes nahi milte?" delay={0.1} />
+          </span>
+          <span className="block">
+            <WordReveal text="Tension mat le." delay={0.35} wordClassName="font-serif font-normal italic text-accent" />
+          </span>
+        </h1>
+
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+          <motion.p
+            initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.9, delay: 0.7, ease: EASE }}
+            className="max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl"
           >
-            {/* Main stacked cards visual */}
-            <div className="relative w-full max-w-md mx-auto">
-              {/* Background card 3 */}
-              <motion.div
-                initial={{ rotate: 8 }}
-                animate={{ rotate: 6 }}
-                transition={{ repeat: Infinity, repeatType: "reverse", duration: 3 }}
-                className="absolute inset-0 bg-accent/10 border-2 border-accent/30 rounded-3xl transform translate-x-6 translate-y-6"
-              />
-              
-              {/* Background card 2 */}
-              <motion.div
-                initial={{ rotate: -4 }}
-                animate={{ rotate: -2 }}
-                transition={{ repeat: Infinity, repeatType: "reverse", duration: 2.5, delay: 0.5 }}
-                className="absolute inset-0 bg-primary/10 border-2 border-primary/30 rounded-3xl transform translate-x-3 translate-y-3"
-              />
-              
-              {/* Main card */}
-              <div className="relative bg-card/95 backdrop-blur-md border-2 border-foreground rounded-3xl p-6 glow-ring">
-                {/* Header */}
-                <div className="flex items-center gap-3 mb-4 pb-4 border-b-2 border-dashed border-border">
-                  <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20">
-                    <span className="text-xl">📝</span>
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm">Data Structures Notes</p>
-                    <p className="text-xs text-muted-foreground">Computer Science • Sem 3</p>
-                  </div>
-                  <span className="ml-auto sticker text-[9px]">
-                    <Star className="h-2.5 w-2.5 fill-current" /> TOP RATED
-                  </span>
-                </div>
-                
-                <div className="rounded-2xl bg-muted/60 border border-border p-3 mb-4 font-mono text-[11px] leading-relaxed text-foreground/80">
-                  <p className="text-primary font-semibold mb-1">// Binary search — O(log n)</p>
-                  <p>low, high = 0, n-1</p>
-                  <p>while low &lt;= high:</p>
-                  <p className="pl-4">mid = (low + high) // 2</p>
-                </div>
+            Notes, PYQs, live study rooms and a Study Buddy that explains like a senior. Free for every B.Tech student.
+          </motion.p>
 
-                {/* Stats */}
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Heart className="h-3 w-3 text-destructive fill-destructive" /> 2.4k saves
-                  </span>
-                  <span>45 pages</span>
-                  <span className="text-primary font-medium">Free ↓</span>
-                </div>
-              </div>
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.85, ease: EASE }}
+              className="flex flex-wrap items-center gap-3 lg:flex-nowrap"
+            >
+              <Magnetic>
+                <Button size="xl" asChild>
+                  <a href="/#branches">
+                    Browse resources
+                    <ArrowRight />
+                  </a>
+                </Button>
+              </Magnetic>
+              <Magnetic>
+                <Button size="xl" variant="outline" asChild>
+                  <a href="/#ai-assistant">
+                    <Sparkles />
+                    Ask Study Buddy
+                  </a>
+                </Button>
+              </Magnetic>
+            </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.8 }}
-                className="absolute -bottom-10 -right-4 w-56 rounded-2xl border-2 border-foreground bg-card p-3 shadow-[4px_4px_0_0_hsl(var(--foreground))]"
-              >
-                <p className="text-[10px] font-bold uppercase tracking-wide text-primary mb-1">Study Buddy</p>
-                <p className="text-xs text-muted-foreground">Binary search is like finding a word in a dictionary — skip half each time.</p>
-              </motion.div>
+            <motion.ul
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 1.1 }}
+              className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+            >
+              {["No ads", "No paywall", "One login"].map((t) => (
+                <li key={t} className="flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-accent" strokeWidth={3} />
+                  {t}
+                </li>
+              ))}
+            </motion.ul>
+          </div>
+        </div>
 
-              {/* Floating elements */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ repeat: Infinity, duration: 2.5 }}
-                className="absolute -top-4 -right-4 bg-card border-2 border-foreground p-3 rounded-2xl shadow-[3px_3px_0_0_hsl(var(--foreground))]"
-              >
-                <span className="text-2xl">🎯</span>
-              </motion.div>
+        </motion.div>
 
-              <motion.div
-                animate={{ y: [0, 6, 0] }}
-                transition={{ repeat: Infinity, duration: 3, delay: 0.5 }}
-                className="absolute -bottom-6 -left-6 bg-accent text-accent-foreground px-4 py-2 rounded-2xl shadow-[3px_3px_0_0_hsl(var(--foreground))] font-bold text-sm"
-                style={{ transform: 'rotate(-3deg)' }}
-              >
-                ✨ PDF Ready
-              </motion.div>
-
-              <motion.div
-                animate={{ rotate: [0, 5, 0, -5, 0] }}
-                transition={{ repeat: Infinity, duration: 4 }}
-                className="absolute top-1/2 -right-12 text-4xl"
-              >
-                📚
-              </motion.div>
+        {/* Product window */}
+        <div ref={windowRef} className="perspective-1600 relative mx-auto mt-16 max-w-5xl md:mt-20">
+          <motion.div
+            style={{ rotateX, rotateY: mouseRotY, scale, transformOrigin: "50% 100%", transformStyle: "preserve-3d" }}
+            className="relative will-change-transform"
+          >
+            <div
+              className="pointer-events-none absolute -inset-x-10 -bottom-10 -top-4 -z-10 rounded-[3rem] bg-gradient-to-b from-accent/25 via-accent/5 to-transparent blur-3xl"
+              aria-hidden
+            />
+            <div className="border-beam rounded-[1.25rem]">
+              <AppWindow />
             </div>
+
+            <motion.div
+              style={{ x: toastX }}
+              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 2.4, duration: 0.8, ease: EASE }}
+              className="absolute -right-3 -top-7 z-10 hidden items-center gap-3 rounded-2xl border border-border bg-card/95 py-3 pl-3 pr-5 shadow-lg backdrop-blur md:flex lg:-right-10"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                <CalendarCheck className="h-[18px] w-[18px]" />
+              </span>
+              <div className="text-left">
+                <p className="text-xs font-semibold text-foreground">Session confirmed</p>
+                <p className="text-[11px] text-muted-foreground">1:1 mentor call · Sat 6 PM</p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              style={{ x: chipX }}
+              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 2.7, duration: 0.8, ease: EASE }}
+              className="absolute -bottom-7 -left-3 z-10 hidden items-center gap-2.5 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur md:flex lg:-left-10"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <Download className="h-4 w-4" />
+              </span>
+              <div className="text-left">
+                <p className="text-xs font-semibold text-foreground">PDF ready</p>
+                <p className="text-[11px] text-muted-foreground">Downloaded 2.4k times</p>
+              </div>
+            </motion.div>
+
+            <motion.div style={{ y: orbY }} className="absolute -top-6 left-[18%] z-10 hidden md:block" aria-hidden>
+              <div className="animate-float-y flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-lg shadow-accent/30">
+                <Sparkles className="h-5 w-5" />
+              </div>
+            </motion.div>
           </motion.div>
         </div>
 
-        {/* Marquee - Colleges with more casual styling */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-24 mb-0 -mx-6 md:mx-0"
-        >
-          <p className="text-xs uppercase tracking-wider text-muted-foreground mb-3 px-6 md:px-0 text-center">
-            Get guidance from top mentors working in leading companies
-          </p>
-          <div className="relative overflow-hidden marquee-wrap">
-            <div className="flex gap-16 items-center marquee">
+        {/* Numbers */}
+        <dl className="mx-auto mt-20 grid max-w-3xl grid-cols-3 divide-x divide-border border-y border-border py-8 text-center">
+          {stats.map((s) => (
+            <div key={s.label} className="px-2 sm:px-4">
+              <dd className="font-display text-[1.65rem] font-semibold tracking-tight text-foreground min-[420px]:text-4xl sm:text-6xl">
+                <CountUp to={s.to} suffix={s.suffix} />
+              </dd>
+              <dt className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-[11px]">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+
+        {/* Logo strip */}
+        <div className="pb-16 pt-16 md:pb-20 md:pt-20">
+          <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Mentors from teams at</p>
+          <div className="marquee-wrap relative overflow-hidden">
+            <div className="marquee flex items-center gap-6">
               {[...companyLogos, ...companyLogos].map((company, i) => (
-                <div
-                  key={i}
-                  className="flex-shrink-0 h-10 w-28 flex items-center justify-center"
-                  title={company.name}
-                >
+                <div key={i} className="flex h-12 w-36 shrink-0 items-center justify-center rounded-xl bg-white/90 px-4 transition-colors duration-300 hover:bg-white" title={company.name}>
                   <img
                     src={company.logo}
                     alt={company.name}
-                    className="max-h-8 w-auto max-w-[96px] object-contain object-center grayscale hover:grayscale-0 transition-all duration-300"
+                    loading="lazy"
+                    className="max-h-7 w-auto max-w-[104px] object-contain grayscale transition duration-300 hover:grayscale-0"
                   />
                 </div>
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

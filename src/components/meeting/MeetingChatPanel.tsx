@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   addDoc,
   collection,
-  limit,
+  limitToLast,
   onSnapshot,
   orderBy,
   query,
@@ -58,7 +58,7 @@ export function MeetingChatPanel({
     const q = query(
       collection(db, STUDY_ROOMS_COLLECTION, roomId, STUDY_MESSAGES_SUBCOLLECTION),
       orderBy("createdAt", "asc"),
-      limit(100)
+      limitToLast(100)
     );
     return onSnapshot(q, (snap) => {
       const list: ChatMsg[] = [];

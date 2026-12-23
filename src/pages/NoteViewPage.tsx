@@ -2,12 +2,12 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { Bot, User, Send, Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getApiBase } from "@/lib/api-base";
+import { apiFetch } from "@/lib/api-fetch";
 
 type ChatMsg = { type: "user" | "bot"; message: string };
 
 const NOTE_CONTEXT_SYSTEM =
-  "You are an in-app study assistant. The user is viewing a PDF note right now. Help them understand it, summarize parts, or answer questions about the content. Keep answers concise and in simple language (Hinglish ok).";
+  "You are an in-app study assistant. The user is viewing a PDF note, but you cannot see the file itself. Never claim to have read it. If they ask about a specific part, ask them to paste that text, then explain it. Keep answers concise and in simple language (Hinglish ok).";
 
 const PENDING_KEY_PREFIX = "noteView_";
 
@@ -82,7 +82,7 @@ export default function NoteViewPage() {
     setPdfError(null);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 20000);
-    fetch(`${getApiBase()}/api/presign?url=${encodeURIComponent(rawUrl)}`, {
+    apiFetch(`/api/presign?url=${encodeURIComponent(rawUrl)}`, {
       signal: controller.signal,
     })
       .then((res) => res.json().catch(() => ({})))
@@ -99,9 +99,7 @@ export default function NoteViewPage() {
           setPdfError("Document load slow ho raha hai. Retry karein ya Download karke dekhein.");
         } else {
           setPdfError(
-            getApiBase()
-              ? "Document load nahi ho paya. Thodi der baad retry karein."
-              : "Document load nahi ho paya. Local: npm run dev chalao. Live: API server check karo."
+            "Document load nahi ho paya. Thodi der baad retry karein."
           );
         }
       })
@@ -128,7 +126,7 @@ export default function NoteViewPage() {
       }));
 
     try {
-      const res = await fetch(`${getApiBase()}/api/chat`, {
+      const res = await apiFetch(`/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

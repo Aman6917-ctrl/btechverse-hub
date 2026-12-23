@@ -38,6 +38,3 @@ export type IceTransportPolicyMode = "all" | "relay";
 export type AppRtcConfiguration = RTCConfiguration & {
   iceTransportPolicy?: IceTransportPolicyMode;
 };
-
-/** @deprecated Use getRtcConfiguration() from ice-config.ts */
-export type RTCConfiguration = AppRtcConfiguration;

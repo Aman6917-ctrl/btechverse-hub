@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import type { BranchMaterialsData, MaterialItem } from "@/types/branch-materials";
 import { loadBranchResourcesFromFirestore } from "@/lib/resources-firestore";
-import { getApiBase } from "@/lib/api-base";
+import { apiFetch } from "@/lib/api-fetch";
 
 const BRANCH_NAMES: Record<string, string> = {
   CSE: "Computer Science Engineering",
@@ -58,13 +58,13 @@ function MaterialCard({
     if (viewLoading) return;
     setViewLoading(true);
     try {
-      const res = await fetch(`${getApiBase()}/api/presign?url=${encodeURIComponent(item.url)}`);
+      const res = await apiFetch(`/api/presign?url=${encodeURIComponent(item.url)}`);
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.url) {
         if (isLikelyS3(item.url)) {
           toast({
             title: "Cannot open note",
-            description: data.error || "API not running. Try npm run dev.",
+            description: data.error || "Please try again in a moment.",
             variant: "destructive",
           });
         } else {
@@ -98,7 +98,7 @@ function MaterialCard({
     if (loading) return;
     setLoading(true);
     try {
-      const res = await fetch(`${getApiBase()}/api/presign?url=${encodeURIComponent(item.url)}`);
+      const res = await apiFetch(`/api/presign?url=${encodeURIComponent(item.url)}`);
       const data = await res.json().catch(() => ({}));
       const targetUrl = res.ok && data.url ? data.url : res.ok ? item.url : null;
       if (targetUrl) {
@@ -110,12 +110,9 @@ function MaterialCard({
         a.click();
         document.body.removeChild(a);
       } else if (!res.ok && isLikelyS3(item.url)) {
-        const is404 = res.status === 404;
         toast({
           title: "Cannot open file",
-          description: is404
-            ? "API server not running. In terminal run: cd btechverse-hub && npm run dev:all"
-            : "Run with npm run dev:all and set AWS keys in .env",
+          description: data.error || "Please try again in a moment.",
           variant: "destructive",
         });
       } else if (!res.ok) {
@@ -125,7 +122,7 @@ function MaterialCard({
       if (isLikelyS3(item.url)) {
         toast({
           title: "Cannot open file",
-          description: "API not running. Terminal: cd btechverse-hub && npm run dev:all",
+          description: "Network problem. Please try again.",
           variant: "destructive",
         });
       } else {
@@ -142,10 +139,10 @@ function MaterialCard({
     }
   };
   return (
-    <div className="p-6 rounded-xl border border-border bg-card flex flex-col min-h-[240px] shadow-sm hover:shadow-md transition-shadow">
+    <div className="p-6 rounded-2xl border border-border bg-card flex flex-col min-h-[240px] shadow-xs transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1 min-w-0">
-          <h3 className="text-lg font-bold text-foreground mb-2 line-clamp-2">
+          <h3 className="font-display text-lg font-semibold tracking-tight text-foreground mb-2 line-clamp-2">
             {item.name}
           </h3>
           {item.subject && (
@@ -231,7 +228,7 @@ export default function BranchMaterials() {
             (msg.includes("permission") || msg.includes("Permission") || msg.includes("insufficient"));
           setError(
             isPermission
-              ? "Materials load nahi ho paye — login check karo ya Firestore rules verify karo."
+              ? "Materials load nahi ho paye. Ek baar logout karke dobara login karo."
               : msg || "Could not load materials"
           );
         }
@@ -299,21 +296,24 @@ export default function BranchMaterials() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      <Navbar overDarkHeader />
 
       {/* Simple header – app jaisa */}
-      <div className="border-b border-border bg-card/50 pt-16">
-        <div className="container py-6">
+      <div data-dark-hero className="dark relative overflow-hidden bg-background pt-16 text-foreground">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/15 blur-[100px]" aria-hidden />
+        <div className="bg-grid bg-fade-mask pointer-events-none absolute inset-0 opacity-25" aria-hidden />
+        <div className="container relative py-10 md:py-14">
           <Link
             to="/#branches"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2"
+            className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             All branches
           </Link>
-          <h1 className="text-2xl md:text-3xl font-bold">{branchName}</h1>
-          <p className="text-muted-foreground">
-            Handwritten notes, PPTs & previous year papers
+          <span className="eyebrow block">Branch materials</span>
+          <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.04em] md:text-6xl">{branchName}</h1>
+          <p className="mt-4 max-w-xl text-base text-muted-foreground md:text-lg">
+            Handwritten notes, PPTs &amp; previous year papers
           </p>
         </div>
       </div>

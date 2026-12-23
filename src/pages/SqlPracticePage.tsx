@@ -112,10 +112,10 @@ export default function SqlPracticePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-6 lg:gap-8 min-h-[calc(100vh-14rem)]">
             <section className="flex flex-col min-h-0">
-              <div className="rounded-xl border-2 border-border bg-card p-5 md:p-6 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-sm space-y-4">
                 <div className="flex items-center gap-2">
                   <Database className="h-5 w-5 text-primary" />
-                  <h1 className="text-xl md:text-2xl font-bold text-foreground">{question.title}</h1>
+                  <h1 className="font-display text-xl md:text-2xl font-semibold tracking-tight text-foreground">{question.title}</h1>
                 </div>
                 <div className="border-t border-border pt-4 space-y-4">
                   <div>
@@ -141,7 +141,7 @@ export default function SqlPracticePage() {
             </section>
 
             <section className="flex flex-col flex-1 min-h-0">
-              <div className="rounded-xl border-2 border-border bg-card overflow-hidden flex-1 min-h-0 grid grid-rows-[auto_1fr_auto]">
+              <div className="rounded-2xl border border-border bg-card overflow-hidden flex-1 min-h-0 grid grid-rows-[auto_1fr_auto]">
                 <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/40">
                   <span className="text-sm font-medium text-foreground">SQL Editor</span>
                   <Button size="sm" className="gap-1.5" onClick={runQuery} disabled={isRunning || !sqlJs}>

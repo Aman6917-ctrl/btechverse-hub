@@ -11,6 +11,16 @@ import { join } from "path";
 const RUN_TIMEOUT_MS = 10000; // 10s for compile + run
 const COMPILE_TIMEOUT_MS = 8000;
 
+const MAX_OUTPUT = 100_000;
+
+/** User code never inherits server secrets, and is always killed after the time limit. */
+const childOptions = (cwd) => ({
+  cwd,
+  env: { PATH: process.env.PATH, HOME: cwd, LANG: "en_US.UTF-8" },
+  timeout: RUN_TIMEOUT_MS,
+  killSignal: "SIGKILL",
+});
+
 function sendResult(resolve, body) {
   resolve({ statusCode: 200, body: JSON.stringify(body) });
 }
@@ -21,11 +31,11 @@ function sendError(resolve, error, logs = []) {
 
 function runProcess(cmd, args, opts) {
   return new Promise((resolve, reject) => {
-    const proc = spawn(cmd, args, { stdio: ["pipe", "pipe", "pipe"], ...opts });
+    const proc = spawn(cmd, args, { stdio: ["pipe", "pipe", "pipe"], ...childOptions(opts.cwd), ...opts });
     let stdout = "";
     let stderr = "";
-    proc.stdout?.on("data", (c) => { stdout += c.toString(); });
-    proc.stderr?.on("data", (c) => { stderr += c.toString(); });
+    proc.stdout?.on("data", (c) => { if (stdout.length < MAX_OUTPUT) stdout += c.toString(); });
+    proc.stderr?.on("data", (c) => { if (stderr.length < MAX_OUTPUT) stderr += c.toString(); });
     proc.on("close", (code, signal) => {
       if (code !== 0 || signal) reject(new Error(stderr || `Exit ${code} ${signal}`));
       else resolve({ stdout, stderr });
@@ -203,7 +213,7 @@ int main() {
 
 function runAndCapture(dir, cmd, args, stdinStr, cleanup, sendResult, sendError) {
   return new Promise((resolve) => {
-    const proc = spawn(cmd, args, { stdio: ["pipe", "pipe", "pipe"], cwd: dir });
+    const proc = spawn(cmd, args, { stdio: ["pipe", "pipe", "pipe"], ...childOptions(dir) });
     const timeout = setTimeout(() => {
       proc.kill("SIGKILL");
       cleanup();
@@ -211,8 +221,8 @@ function runAndCapture(dir, cmd, args, stdinStr, cleanup, sendResult, sendError)
     }, RUN_TIMEOUT_MS);
     let stdout = "";
     let stderr = "";
-    proc.stdout?.on("data", (c) => { stdout += c.toString(); });
-    proc.stderr?.on("data", (c) => { stderr += c.toString(); });
+    proc.stdout?.on("data", (c) => { if (stdout.length < MAX_OUTPUT) stdout += c.toString(); });
+    proc.stderr?.on("data", (c) => { if (stderr.length < MAX_OUTPUT) stderr += c.toString(); });
     proc.on("close", (code, signal) => {
       clearTimeout(timeout);
       cleanup();

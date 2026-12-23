@@ -5,6 +5,7 @@
  * connects to Vite :8080 and the proxy forwards /socket.io → API :3001.
  */
 
+import { getIdToken } from "@/lib/api-fetch";
 import { io, type Socket } from "socket.io-client";
 import { getApiBase } from "@/lib/api-base";
 
@@ -14,7 +15,7 @@ const PRODUCTION_API_BASE = "https://btechverse-hub.onrender.com";
 export function getSignalingUrl(): string {
   const base = getApiBase();
   if (base) return base;
-  if (typeof window !== "undefined" && !window.location.hostname.includes("localhost")) {
+  if (typeof window !== "undefined" && !["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
     return PRODUCTION_API_BASE;
   }
   // Dev: same origin as React app → Vite proxy
@@ -31,6 +32,13 @@ export function getSignalingUrl(): string {
 export function createSignalingSocket(): Socket {
   return io(getSignalingUrl(), {
     path: "/socket.io",
+    /** Fetched on every (re)connect, so an expired token is refreshed. */
+    auth: (send) => {
+      getIdToken().then(
+        (token) => send({ token }),
+        () => send({}),
+      );
+    },
     /**
      * Polling first, then auto-upgrade to WebSocket. Forcing "websocket" first
      * fails on Render free-tier cold starts and some proxies ("WebSocket closed

@@ -110,7 +110,10 @@ export async function getUploadPresignedUrl(opts) {
     throw new Error("S3 credentials not configured");
   }
 
-  const folder = CATEGORY_TO_S3_FOLDER[opts.category] || "notes";
+  const folder = CATEGORY_TO_S3_FOLDER[opts.category];
+  if (!folder || !["CSE", "AI/ML", "DS", "CS", "ECE", "EE", "ME", "CE"].includes(opts.branchCode)) {
+    throw Object.assign(new Error("Unknown branch or category"), { status: 400 });
+  }
   const safeName = (opts.fileName || "file").replace(/[^a-zA-Z0-9._-]/g, "_");
   const key = `${opts.branchCode}/${folder}/${Date.now()}_${safeName}`;
 

@@ -144,10 +144,10 @@ export default function UploadPage() {
             <ArrowLeft className="h-4 w-4" />
             Back to home
           </Link>
-          <div className="rounded-xl border-2 border-border bg-card p-6 md:p-8 shadow-sm">
+          <div className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-md">
             <div className="flex items-center gap-2 mb-6">
               <Upload className="h-5 w-5 text-primary" />
-              <h1 className="text-xl font-bold">Upload resource</h1>
+              <h1 className="font-display text-2xl font-semibold tracking-tight">Upload resource</h1>
             </div>
             <p className="text-sm text-muted-foreground mb-6">
               Add notes, PPTs or previous year papers to a branch. Credit & subject help students find them.
@@ -237,7 +237,7 @@ export default function UploadPage() {
               <Button
                 type="submit"
                 disabled={submitting}
-                className="w-full btn-punch"
+                className="w-full"
               >
                 {submitting ? (
                   <>

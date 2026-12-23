@@ -1,50 +1,47 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FileText, FileClock, Presentation, Briefcase, ArrowRight, ArrowUpRight, Sparkles, Download } from "lucide-react";
+import { FileText, FileClock, Presentation, Briefcase, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginRequiredModal } from "@/components/LoginRequiredModal";
+import { CountUp, Reveal, SpotlightCard } from "@/components/motion/primitives";
+import { cn } from "@/lib/utils";
+
+const tones = ["dark border-transparent bg-background", "", "border-transparent bg-accent", ""];
+const spans = ["md:col-span-4", "md:col-span-2", "md:col-span-2", "md:col-span-4"];
 
 const resources = [
   {
-    icon: Briefcase,
-    title: "Interview Prep",
-    description: "Company-wise HR, DSA & SQL questions. Placement ready.",
-    count: "50+",
-    tag: "💼 Companies",
-    emoji: "💼",
-    available: true,
-    link: "/interview-prep",
+    icon: FileText,
+    title: "Study notes",
+    description: "Handwritten and typed notes from toppers, organised by branch, semester and subject.",
+    n: 2500, suffix: "+",
+    tag: "Most popular",
+    link: "/#branches",
   },
   {
     icon: FileClock,
-    title: "Previous Year Papers",
-    description: "PYQs with solutions. Ratta maaro, pass ho jao.",
-    count: "1,200+", 
-    tag: "📚 Exam Ready",
-    emoji: "📄",
-    available: true,
+    title: "Previous year papers",
+    description: "PYQs with solutions so you know the exam pattern before you walk in.",
+    n: 1200, suffix: "+",
+    tag: "Exam ready",
     link: "/#branches",
   },
   {
     icon: Presentation,
     title: "Presentations",
-    description: "Ready PPTs for seminars. Copy-paste, edit, submit!",
-    count: "800+",
-    tag: "⚡ Quick Submit",
-    emoji: "🎤",
-    available: true,
+    description: "Ready-made PPTs for seminars and mini-projects. Edit, add your name, submit.",
+    n: 800, suffix: "+",
+    tag: "Quick submit",
     link: "/#branches",
   },
   {
-    icon: FileText,
-    title: "Study Notes",
-    description: "Handwritten + typed notes. Toppers ke notes bhi hain 👀",
-    count: "2,500+",
-    tag: "🔥 Most Popular",
-    emoji: "📝",
-    available: true,
-    link: "/#branches",
+    icon: Briefcase,
+    title: "Interview prep",
+    description: "Company-wise HR, DSA and SQL questions with AI feedback on your answers.",
+    n: 50, suffix: "+ companies",
+    tag: "Placement ready",
+    link: "/interview-prep",
   },
 ];
 
@@ -54,138 +51,87 @@ export function ResourcesSection() {
   const [loginRedirect, setLoginRedirect] = useState("/#resources");
 
   return (
-    <section id="resources" className="section-padding pb-12 md:pb-16 lg:pb-20 relative overflow-hidden">
-      <div className="container relative">
-        {/* Header with sticker */}
-        <div className="max-w-2xl mb-16">
-          <motion.div
-            initial={{ opacity: 0, rotate: -3 }}
-            whileInView={{ opacity: 1, rotate: 0 }}
-            viewport={{ once: true }}
-            className="sticker-green-soft mb-6 inline-block"
-          >
-            <Download className="h-3 w-3" />
-            FREE DOWNLOADS
-          </motion.div>
-          
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4"
-          >
-            Jo chahiye, <span className="underline-sketch">mil jayega.</span>
-            <br />
-            <span className="text-muted-foreground text-2xl md:text-3xl lg:text-4xl">One login. Notes, PYQs, sab yahin. Seedha padhai.</span>
-          </motion.h2>
-        </div>
+    <section id="resources" className="border-t border-border bg-muted/40 py-20 md:py-24">
+      <div className="container">
+        <motion.div
+          className="section-header"
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.45 }}
+        >
+          <span className="eyebrow">Free downloads</span>
+          <h2 className="section-title mt-4">Jo chahiye, <span className="font-serif font-normal italic">mil jayega.</span></h2>
+          <p className="section-lead">One login. Notes, PYQs, presentations and interview prep, all in one place.</p>
+        </motion.div>
 
-        {/* Resource Cards - Bento Style with handcrafted feel */}
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid gap-4 md:grid-cols-6">
           {resources.map((resource, index) => (
-            <motion.a
-              key={resource.title}
-              href={resource.available ? resource.link ?? "/#branches" : "#"}
-              onClick={(e) => {
-                if (resource.available && !user) {
-                  e.preventDefault();
-                  setLoginRedirect(resource.link ?? "/#branches");
-                  setShowLoginModal(true);
-                }
-              }}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className={`group relative overflow-hidden p-6 md:p-8 border-2 border-border bg-card rounded-2xl transition-all duration-300 ${
-                resource.available 
-                  ? "hover:border-foreground hover:shadow-[6px_6px_0_0_hsl(var(--foreground))] hover:-translate-y-1 cursor-pointer" 
-                  : "opacity-60 cursor-not-allowed"
-              }`}
-              style={{ transform: `rotate(${index % 2 === 0 ? '-0.3' : '0.3'}deg)` }}
-            >
-              {/* Emoji decoration */}
-              <div className="absolute -top-4 -right-2 text-3xl transform rotate-12 opacity-80">
-                {resource.emoji}
-              </div>
-
-              <div className="flex items-start justify-between mb-6">
-                <div className="p-3 bg-muted border-2 border-border rounded-xl">
-                  <resource.icon className="h-6 w-6 text-foreground" />
+            <Reveal key={resource.title} delay={(index % 2) * 0.08} className={cn("h-full", spans[index])}>
+              <SpotlightCard
+                as="a"
+                href={resource.link}
+                onClick={(e: React.MouseEvent) => {
+                  if (!user) {
+                    e.preventDefault();
+                    setLoginRedirect(resource.link);
+                    setShowLoginModal(true);
+                  }
+                }}
+                className={cn("h-full min-h-[17rem] p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 md:p-8", tones[index])}
+              >
+                <resource.icon
+                  aria-hidden
+                  strokeWidth={1}
+                  className="pointer-events-none absolute -bottom-14 -right-12 h-48 w-48 opacity-[0.06] transition-transform duration-700 ease-out group-hover/spot:-rotate-6 group-hover/spot:scale-110"
+                />
+                <div className="mb-8 flex items-start justify-between">
+                  <span className="icon-tile h-11 w-11 transition-all duration-300 group-hover/spot:scale-110 group-hover/spot:bg-primary group-hover/spot:text-primary-foreground">
+                    <resource.icon className="h-5 w-5" />
+                  </span>
+                  <span className="chip">{resource.tag}</span>
                 </div>
-                <span className={`text-xs font-bold px-3 py-1.5 ${
-                  resource.available 
-                    ? "bg-primary/10 text-primary border border-primary/20" 
-                    : "bg-muted text-muted-foreground"
-                }`}>
-                  {resource.tag}
-                </span>
-              </div>
 
-              <h3 className="text-xl md:text-2xl font-bold mb-2 group-hover:text-primary transition-colors">
-                {resource.title}
-              </h3>
-              <p className="text-muted-foreground mb-6">
-                {resource.description}
-              </p>
+                <h3 className="mb-2 text-xl font-semibold text-foreground md:text-2xl">{resource.title}</h3>
+                <p className="mb-8 max-w-md text-[15px] leading-relaxed text-muted-foreground">{resource.description}</p>
 
-              <div className="flex items-center justify-between">
-                <span className="text-3xl font-bold text-foreground">
-                  {resource.count}
-                </span>
-                {resource.available && (
-                  <div className="p-2 rounded-full bg-foreground text-background opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                <div className="mt-auto flex items-end justify-between border-t border-border pt-5">
+                  <span className="font-display text-3xl font-semibold tracking-tight text-foreground">
+                    <CountUp to={resource.n} suffix={resource.suffix} />
+                  </span>
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-all duration-300 group-hover/spot:rotate-45 group-hover/spot:border-primary group-hover/spot:bg-primary group-hover/spot:text-primary-foreground">
                     <ArrowUpRight className="h-4 w-4" />
-                  </div>
-                )}
-              </div>
-
-              {/* Corner fold effect for available cards */}
-              {resource.available && (
-                <div className="absolute bottom-0 right-0 w-0 h-0 border-l-[20px] border-l-transparent border-b-[20px] border-b-primary/20" />
-              )}
-            </motion.a>
+                  </span>
+                </div>
+              </SpotlightCard>
+            </Reveal>
           ))}
         </div>
 
-        {/* CTA with personality */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-12 text-center"
+          className="mt-10 flex flex-col items-center gap-3 text-center"
         >
           {user ? (
-            <Button size="lg" variant="default" className="btn-punch hover:scale-[1.02] active:scale-[0.98]" asChild>
+            <Button size="lg" asChild>
               <a href="/#branches">
-                <Sparkles className="h-4 w-4" />
-                Explore All Resources
-                <ArrowRight className="h-4 w-4" />
+                Explore all resources
+                <ArrowRight />
               </a>
             </Button>
           ) : (
-            <Button
-              size="lg"
-              variant="default"
-              className="btn-punch hover:scale-[1.02] active:scale-[0.98]"
-              onClick={() => setShowLoginModal(true)}
-            >
-              <Sparkles className="h-4 w-4" />
-              Explore All Resources
-              <ArrowRight className="h-4 w-4" />
+            <Button size="lg" onClick={() => setShowLoginModal(true)}>
+              Explore all resources
+              <ArrowRight />
             </Button>
           )}
-          <p className="text-sm text-muted-foreground mt-4">
-            Sign in to browse and download.
-          </p>
+          <p className="text-sm text-muted-foreground">Sign in to browse and download.</p>
         </motion.div>
       </div>
 
-      <LoginRequiredModal
-        open={showLoginModal}
-        onOpenChange={setShowLoginModal}
-        redirect={loginRedirect}
-      />
+      <LoginRequiredModal open={showLoginModal} onOpenChange={setShowLoginModal} redirect={loginRedirect} />
     </section>
   );
 }

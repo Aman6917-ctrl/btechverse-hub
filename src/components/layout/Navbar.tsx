@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowRight, LogOut, User } from "lucide-react";
+import { Menu, X, ArrowRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import logoImage from "@/assets/logo.png";
+import { cn } from "@/lib/utils";
 
 const navLinks = [
   { name: "Resources", href: "/#branches" },
@@ -15,228 +16,196 @@ const navLinks = [
   { name: "About", href: "/#about" },
 ];
 
-export function Navbar() {
+const PAGE_LINKS = new Set(["/mentors", "/interview-prep", "/upload", "/study"]);
+
+/** `overDarkHeader`: the page starts with a dark header block marked `data-dark-hero`. */
+export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [onHero, setOnHero] = useState(false);
   const { user, signOut, loading, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      // Dark page headers: keep the bar on dark tokens until the header scrolls out from under it.
+      const hero =
+        pathname === "/"
+          ? document.querySelector("main > section")
+          : overDarkHeader
+            ? document.querySelector("[data-dark-hero]")
+            : null;
+      setOnHero(!!hero && hero.getBoundingClientRect().bottom > 72);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname, overDarkHeader]);
 
-  const handleAuthClick = () => {
-    navigate("/auth");
-  };
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  const allLinks = [...navLinks, ...(isAdmin ? [{ name: "Upload", href: "/upload" }] : [])];
 
   const handleSignOut = async () => {
     await signOut();
     setIsOpen(false);
   };
 
-  const allLinks = [...navLinks, ...(isAdmin ? [{ name: "Upload", href: "/upload" }] : [])];
+  /** Page links reset scroll before navigating so the next page never opens mid-scroll. */
+  const onPageLinkClick = (e: React.MouseEvent, href: string) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    setIsOpen(false);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => navigate(href));
+    });
+  };
+
+  const renderLink = (link: { name: string; href: string }, className: string, withPill = false) => {
+    const isPage = PAGE_LINKS.has(link.href);
+    const active = isPage && pathname.startsWith(link.href);
+    const cls = cn(className, active && "text-foreground");
+    const pill = withPill && hovered === link.name && (
+      <motion.span
+        layoutId="nav-pill"
+        className="absolute inset-0 -z-10 rounded-full bg-muted"
+        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+      />
+    );
+    const hover = withPill ? { onMouseEnter: () => setHovered(link.name) } : {};
+    if (isPage) {
+      return (
+        <Link key={link.name} to={link.href} className={cls} aria-current={active ? "page" : undefined} onClick={(e) => onPageLinkClick(e, link.href)} {...hover}>
+          {pill}
+          {link.name}
+        </Link>
+      );
+    }
+    return (
+      <Link key={link.name} to={link.href} className={cls} onClick={() => setIsOpen(false)} {...hover}>
+        {pill}
+        {link.name}
+      </Link>
+    );
+  };
+
+  const desktopLink =
+    "relative isolate rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground whitespace-nowrap";
+  const mobileLink =
+    "rounded-lg px-3 py-3 text-base font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground";
+
+  // On the home page the hero is dark ink, so the bar adopts the dark tokens until you scroll.
+  const overHero = onHero;
 
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 px-4"
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-200",
+        overHero && "dark text-foreground",
+        scrolled || isOpen
+          ? "border-b border-border bg-background/90 backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent",
+      )}
     >
-      <div className="relative w-fit max-w-[min(100%,64rem)]">
-      <nav
-        className={`flex items-center gap-2 sm:gap-3 px-3 py-2 md:px-4 md:py-2 rounded-full transition-all duration-300 ${
-          scrolled
-            ? "bg-background/80 backdrop-blur-xl shadow-lg shadow-foreground/10"
-            : "bg-background/70 backdrop-blur-md shadow-md shadow-foreground/5"
-        } border border-foreground/10 ring-1 ring-white/40`}
-      >
-        <Link to="/" className="flex shrink-0 items-center gap-2">
-          <img src={logoImage} alt="Btechverse" className="h-8 w-auto" />
-          <span className="text-[1rem] font-bold hidden sm:inline leading-8 whitespace-nowrap">
+      <nav className="container flex h-16 items-center justify-between gap-4" aria-label="Primary">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Btechverse home">
+          <img src={logoImage} alt="" className="h-8 w-auto rounded-md" />
+          <span className="font-display text-[1.125rem] font-semibold tracking-tight text-foreground">
             Btech<span className="text-primary">verse</span>
-          </span>
-          <span className="hidden xl:inline text-xs handwritten text-muted-foreground/80 ml-0.5 whitespace-nowrap">
-            for students
           </span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-0.5 lg:gap-1">
-          {allLinks.map((link) => {
-            const isPageLink =
-              link.href === "/mentors" ||
-              link.href === "/interview-prep" ||
-              link.href === "/upload" ||
-              link.href === "/study";
-            const isHashLink = link.href.startsWith("/#");
-            const linkClass =
-              "shrink-0 px-2 lg:px-2.5 py-1.5 text-sm text-muted-foreground hover:text-primary link-underline transition-all duration-200 whitespace-nowrap";
-            if (isPageLink) {
-              return (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  className={linkClass}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-                    document.documentElement.scrollTop = 0;
-                    document.body.scrollTop = 0;
-                    requestAnimationFrame(() => {
-                      requestAnimationFrame(() => navigate(link.href));
-                    });
-                  }}
-                >
-                  {link.name}
-                </Link>
-              );
-            }
-            if (isHashLink) {
-              return (
-                <Link key={link.name} to={link.href} className={linkClass}>
-                  {link.name}
-                </Link>
-              );
-            }
-            return (
-              <a key={link.name} href={link.href} className={linkClass}>
-                {link.name}
-              </a>
-            );
-          })}
+        <div className="hidden items-center gap-0.5 lg:flex" onMouseLeave={() => setHovered(null)}>
+          {allLinks.map((l) => renderLink(l, desktopLink, true))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden md:flex items-center gap-2">
-            {!loading && user ? (
-              <>
-                <span
-                  className="text-sm text-muted-foreground flex items-center gap-1 min-w-0 max-w-[100px] truncate"
-                  title={user.email ?? undefined}
-                >
-                  <User className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{user.email?.split("@")[0]}</span>
-                </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="rounded-full px-3 h-9 shrink-0"
-                  onClick={handleSignOut}
-                >
-                  <LogOut className="h-4 w-4" />
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <Button
-                size="sm"
-                className="rounded-full px-5 h-9 bg-foreground text-background hover:bg-foreground/90 btn-punch hover:scale-105 active:scale-95 transition-transform shrink-0"
-                onClick={handleAuthClick}
+        <div className="hidden items-center gap-2 lg:flex">
+          {!loading && user ? (
+            <>
+              <span
+                className="flex h-9 items-center gap-2 rounded-full border border-border bg-card pl-1 pr-3 text-sm text-foreground shadow-xs"
+                title={user.email ?? undefined}
               >
-                Get Started
-                <ArrowRight className="h-4 w-4" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">
+                  {(user.email ?? "?")[0]}
+                </span>
+                <span className="max-w-[110px] truncate">{user.email?.split("@")[0]}</span>
+              </span>
+              <Button size="sm" variant="ghost" onClick={handleSignOut}>
+                <LogOut />
+                Log out
               </Button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            className="md:hidden shrink-0 p-2 rounded-full hover:bg-muted/50 transition-colors"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            </>
+          ) : (
+            <>
+              <Button size="sm" variant="ghost" onClick={() => navigate("/auth")}>
+                Sign in
+              </Button>
+              <Button size="sm" onClick={() => navigate("/auth")}>
+                Get started
+                <ArrowRight />
+              </Button>
+            </>
+          )}
         </div>
+
+        <button
+          type="button"
+          className="-mr-2 inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted lg:hidden"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isOpen}
+        >
+          {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </nav>
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="absolute top-full mt-2 left-0 right-0 md:hidden min-w-[280px]"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden lg:hidden"
           >
-            <div className="bg-background/95 backdrop-blur-md rounded-2xl shadow-lg shadow-foreground/5 border border-border/50 p-4">
-              <div className="flex flex-col gap-1">
-                {allLinks.map((link) => {
-                  const isPageLink =
-                    link.href === "/mentors" ||
-                    link.href === "/interview-prep" ||
-                    link.href === "/upload" ||
-                    link.href === "/study";
-                  const isHashLink = link.href.startsWith("/#");
-                  const linkClass =
-                    "px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors whitespace-nowrap";
-                  if (isPageLink) {
-                    return (
-                      <Link
-                        key={link.name}
-                        to={link.href}
-                        className={linkClass}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-                          document.documentElement.scrollTop = 0;
-                          document.body.scrollTop = 0;
-                          setIsOpen(false);
-                          requestAnimationFrame(() => {
-                            requestAnimationFrame(() => navigate(link.href));
-                          });
-                        }}
-                      >
-                        {link.name}
-                      </Link>
-                    );
-                  }
-                  if (isHashLink) {
-                    return (
-                      <Link key={link.name} to={link.href} className={linkClass} onClick={() => setIsOpen(false)}>
-                        {link.name}
-                      </Link>
-                    );
-                  }
-                  return (
-                    <a key={link.name} href={link.href} className={linkClass} onClick={() => setIsOpen(false)}>
-                      {link.name}
-                    </a>
-                  );
-                })}
-              </div>
-              <div className="mt-4 pt-4 border-t border-border/50">
+            <div className="container pb-5 pt-1">
+              <div className="flex flex-col">{allLinks.map((l) => renderLink(l, mobileLink))}</div>
+              <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
                 {!loading && user ? (
-                  <div className="space-y-3">
-                    <p className="text-sm text-muted-foreground flex items-center gap-2 px-4">
-                      <User className="h-4 w-4" />
-                      {user.email}
-                    </p>
-                    <Button className="w-full rounded-full" variant="outline" onClick={handleSignOut}>
-                      <LogOut className="h-4 w-4" />
-                      Logout
+                  <>
+                    <p className="truncate px-3 text-sm text-muted-foreground">{user.email}</p>
+                    <Button variant="outline" className="w-full" onClick={handleSignOut}>
+                      <LogOut />
+                      Log out
                     </Button>
-                  </div>
+                  </>
                 ) : (
-                  <Button
-                    className="w-full rounded-full btn-punch hover:scale-[1.02] active:scale-[0.98]"
-                    onClick={() => {
-                      setIsOpen(false);
-                      handleAuthClick();
-                    }}
-                  >
-                    Get Started
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
+                  <>
+                    <Button
+                      className="w-full"
+                      onClick={() => {
+                        setIsOpen(false);
+                        navigate("/auth");
+                      }}
+                    >
+                      Get started
+                      <ArrowRight />
+                    </Button>
+                  </>
                 )}
               </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      </div>
-    </motion.header>
+    </header>
   );
 }
