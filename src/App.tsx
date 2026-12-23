@@ -19,6 +19,7 @@ import SqlPracticePage from "./pages/SqlPracticePage";
 import UploadPage from "./pages/UploadPage";
 import NotFound from "./pages/NotFound";
 import Legal from "./pages/Legal";
+import PublicSubjects from "./pages/PublicSubjects";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import StudyRoomHub from "./pages/StudyRoomHub";
 import StudyRoomSession from "./pages/StudyRoomSession";
@@ -84,6 +85,8 @@ const App = () => (
             <Route path="/interview-prep/:company/sql/practice/:questionIndex" element={<ProtectedRoute><SqlPracticePage /></ProtectedRoute>} />
             <Route path="/interview-prep/:company/:type" element={<ProtectedRoute><InterviewPrepQuestions /></ProtectedRoute>} />
             <Route path="/upload" element={<ProtectedRoute><UploadPage /></ProtectedRoute>} />
+            <Route path="/notes" element={<PublicSubjects />} />
+            <Route path="/notes/:branch/:subject" element={<PublicSubjects />} />
             <Route path="/privacy" element={<Legal page="privacy" />} />
             <Route path="/terms" element={<Legal page="terms" />} />
             <Route path="/refund-policy" element={<Legal page="refunds" />} />

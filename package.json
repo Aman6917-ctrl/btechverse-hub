@@ -9,7 +9,7 @@
     "start": "node server/api.mjs",
     "dev:web": "vite",
     "dev:all": "npm run dev",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-notes.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",

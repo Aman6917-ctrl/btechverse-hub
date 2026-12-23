@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EASE } from "@/components/motion/primitives";
 import { Logo } from "@/components/Logo";
+import { publicSubjects } from "@/lib/public-subjects";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { analyticsAvailable, setConsent } from "@/lib/analytics";
 
@@ -14,6 +15,7 @@ const links = {
     { label: "Previous papers", href: "/#resources" },
     { label: "Presentations", href: "/#resources" },
     { label: "Interview prep", href: "/interview-prep" },
+    ...(publicSubjects.length ? [{ label: "All subjects", href: "/notes" }] : []),
   ],
   Branches: [
     { label: "Computer Science", href: "/#branches" },
