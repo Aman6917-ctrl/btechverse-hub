@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { track } from "@/lib/analytics";
 import { useSearchParams, Link } from "react-router-dom";
 import { Bot, User, Send, Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,10 @@ export default function NoteViewPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    void track("note_view");
+  }, []);
 
   useEffect(() => {
     if (!pendingToken || typeof localStorage === "undefined") return;
