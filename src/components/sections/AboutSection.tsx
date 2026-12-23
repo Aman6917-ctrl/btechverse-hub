@@ -21,6 +21,14 @@ const team = [
     college: "",
     note: "Building Btechverse with Aman so students get notes, mentors and a place to study together.",
   },
+  {
+    name: "Sujal Pandey",
+    role: "Developer",
+    image: "/team/sujal-pandey.jpg",
+    imageClass: "origin-[50%_35%] scale-[1.5]",
+    college: "",
+    note: "Developing Btechverse so it stays fast, simple and useful for every student.",
+  },
 ];
 
 const testimonials = [
