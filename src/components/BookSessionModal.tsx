@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getApiBase } from "@/lib/api-base";
+import { apiFetch } from "@/lib/api-fetch";
 
 const YEAR_OPTIONS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "Final Year / Passed Out"] as const;
 
@@ -74,8 +74,7 @@ export function BookSessionModal({ open, onOpenChange, mentorName, mentorEmail, 
   async function onSubmit(values: BookSessionFormValues) {
     setSubmitting(true);
     try {
-      const apiBase = getApiBase();
-      const res = await fetch(`${apiBase}/api/book-session`, {
+      const res = await apiFetch(`/api/book-session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

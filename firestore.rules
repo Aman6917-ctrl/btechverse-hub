@@ -14,6 +14,15 @@ service cloud.firestore {
         ];
     }
 
+    // Visitor counter shown on the home page: may only start at 623 and grow by one
+    match /stats/studentCount {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 623;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
     // Branch materials (notes, PPTs, PYQs)
     match /resources/{resourceId} {
       allow read: if signedIn();

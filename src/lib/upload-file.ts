@@ -2,7 +2,7 @@
  * Upload a file to S3 via presigned PUT URL from the API.
  * File goes to: S3 bucket, key = {branchCode}/{notes|ppt|papers}/{timestamp}_{fileName}
  */
-import { getApiBase } from "@/lib/api-base";
+import { apiFetch } from "@/lib/api-fetch";
 
 export async function uploadResourceFile(
   file: File,
@@ -11,8 +11,7 @@ export async function uploadResourceFile(
   adminEmail: string
 ): Promise<{ url: string } | { error: string }> {
   try {
-    const base = getApiBase();
-    const res = await fetch(`${base}/api/upload-presign`, {
+    const res = await apiFetch(`/api/upload-presign`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

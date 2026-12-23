@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
-import { Send, Bot, User, Sparkles, Loader2 } from "lucide-react";
+import { Send, Bot, Sparkles, Loader2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginRequiredModal } from "@/components/LoginRequiredModal";
-import { getApiBase } from "@/lib/api-base";
+import { apiFetch } from "@/lib/api-fetch";
 
 const QUICK_QUESTIONS = [
   "Binary search samjhao",
@@ -18,7 +18,7 @@ type Message = { role: "user" | "assistant"; content: string };
 const GREETING: Message = {
   role: "assistant",
   content:
-    "Hey! 👋 I’m Btechverse Study Buddy. Drop any topic—DSA, DBMS, OS, whatever—I’ll explain in simple language. Hinglish or English, your call.",
+    "Hi, I’m Btechverse Study Buddy. Drop any topic (DSA, DBMS, OS, anything) and I’ll explain it in simple language.",
 };
 
 const EXPLAIN_MORE_PROMPT =
@@ -59,7 +59,7 @@ export function AIAssistantSection() {
     }));
 
     try {
-      const res = await fetch(`${getApiBase()}/api/chat`, {
+      const res = await apiFetch(`/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -91,129 +91,115 @@ export function AIAssistantSection() {
     }
   };
 
-  return (
-    <section id="ai-assistant" className="section-padding pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 lg:pb-20 relative overflow-hidden bg-muted/30">
-      <div className="absolute top-10 left-10 text-4xl opacity-20">🤖</div>
-      <div className="absolute bottom-20 right-20 text-3xl opacity-20">💬</div>
+  const lastMsg = messages[messages.length - 1];
+  const showExplainMore =
+    !loading &&
+    messages.length > 1 &&
+    lastMsg.role === "assistant" &&
+    lastMsg.content !== GREETING.content &&
+    !lastMsg.content.startsWith("Sorry") &&
+    !lastMsg.content.startsWith("Network error");
 
-      <div className="container relative">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, rotate: 3 }}
-              whileInView={{ opacity: 1, rotate: 0 }}
-              viewport={{ once: true }}
-              className="inline-flex items-center gap-1.5 mb-6 px-3 py-1.5 border-2 border-foreground text-xs font-medium"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              ASK ANYTHING
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4"
-            >
-              Kuch samajh nahi aa raha?
-              <br />
-              <span className="underline decoration-4 underline-offset-2">Puch le.</span>
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-lg text-muted-foreground mb-8 max-w-md"
-            >
-              Skip the long Google digs. Ask here in simple language—Hinglish or English—and get answers that actually stick.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="flex flex-wrap gap-x-2 gap-y-2"
-            >
+  return (
+    <section id="ai-assistant" className="py-20 md:py-24">
+      <div className="container">
+       <div className="dark relative overflow-hidden rounded-[2rem] border border-border bg-background px-6 py-14 text-foreground md:px-14 md:py-20">
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <div className="aurora-a absolute -left-20 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/30 blur-[110px]" />
+          <div className="aurora-b absolute -bottom-32 right-0 h-[24rem] w-[24rem] rounded-full bg-emerald-400/20 blur-[110px]" />
+          <div className="absolute inset-0 bg-grid bg-fade-mask opacity-[0.15]" />
+        </div>
+        <div className="relative grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.45 }}
+          >
+            <span className="eyebrow">Study Buddy</span>
+            <h2 className="section-title mt-4">Kuch samajh nahi aa raha? <span className="font-serif font-normal italic text-primary">Pooch le.</span></h2>
+            <p className="section-lead">
+              Skip the long Google digs. Ask in simple language, Hinglish or English, and get answers that actually stick.
+            </p>
+
+            <p className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">Try asking</p>
+            <div className="flex flex-wrap gap-2">
               {QUICK_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => send(q)}
                   disabled={loading}
-                  className="px-3 py-1.5 text-sm bg-card border-2 border-border hover:border-foreground transition-colors disabled:opacity-50"
+                  className="rounded-full border border-border bg-card px-3.5 py-1.5 text-sm text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
                 >
                   {q}
                 </button>
               ))}
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ delay: 0.1, duration: 0.5 }}
           >
-            <div className="border-2 border-foreground bg-card overflow-hidden shadow-[6px_6px_0_0_hsl(var(--foreground))]">
-              <div className="flex items-center gap-3 p-4 border-b-2 border-foreground bg-primary/5">
-                <div className="w-10 h-10 bg-primary flex items-center justify-center shrink-0">
-                  <Bot className="h-5 w-5 text-primary-foreground" />
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+              <div className="flex items-center gap-3 border-b border-border px-5 py-4">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <Sparkles className="h-[18px] w-[18px]" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-foreground">Btechverse Study Buddy</p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-foreground">Btechverse Study Buddy</p>
+                  <p className="text-xs text-muted-foreground">Explains like a senior</p>
                 </div>
-                <span className="text-xs font-medium text-primary">
-                  {loading ? "Typing..." : "Online"}
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <span className={`h-1.5 w-1.5 rounded-full ${loading ? "animate-pulse bg-accent" : "bg-primary"}`} />
+                  {loading ? "Thinking" : "Online"}
                 </span>
               </div>
 
-              <div ref={messagesContainerRef} className="p-4 space-y-4 min-h-[320px] max-h-[420px] overflow-y-auto bg-muted/20">
+              <div
+                ref={messagesContainerRef}
+                className="max-h-[420px] min-h-[320px] space-y-4 overflow-y-auto bg-muted/30 p-5"
+                aria-live="polite"
+              >
                 {messages.map((msg, i) => (
-                  <div
-                    key={i}
-                    className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}
-                  >
+                  <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
                     {msg.role === "assistant" && (
-                      <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
-                        <Bot className="h-4 w-4 text-primary" />
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <Bot className="h-4 w-4" />
                       </div>
                     )}
                     <div
-                      className={`max-w-[85%] p-3 text-sm rounded ${
+                      className={`max-w-[85%] px-4 py-2.5 text-sm leading-relaxed ${
                         msg.role === "user"
-                          ? "bg-foreground text-background"
-                          : "bg-card border-2 border-border"
+                          ? "rounded-2xl rounded-br-md bg-primary text-primary-foreground"
+                          : "rounded-2xl rounded-bl-md border border-border bg-card text-foreground shadow-xs"
                       }`}
                     >
                       <p className="whitespace-pre-line">{msg.content}</p>
                     </div>
-                    {msg.role === "user" && (
-                      <div className="w-8 h-8 rounded bg-muted flex items-center justify-center shrink-0 border border-border">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    )}
                   </div>
                 ))}
-                {!loading && messages.length > 1 && messages[messages.length - 1].role === "assistant" && messages[messages.length - 1].content !== GREETING.content && !messages[messages.length - 1].content.startsWith("Sorry") && !messages[messages.length - 1].content.startsWith("Network error") && (
+                {showExplainMore && (
                   <div className="flex gap-3">
-                    <div className="w-8 h-8 shrink-0" />
+                    <div className="h-7 w-7 shrink-0" />
                     <button
                       type="button"
                       onClick={() => send(EXPLAIN_MORE_PROMPT)}
-                      className="max-w-[85%] p-3 text-left text-sm rounded bg-primary/10 border-2 border-primary/30 hover:border-primary hover:bg-primary/15 transition-colors"
+                      className="max-w-[85%] rounded-2xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-left text-sm font-medium text-primary transition-colors hover:bg-primary/10"
                     >
-                      <p className="text-foreground font-medium">
-                        Still didn&apos;t get it? Explain in simpler English with real examples →
-                      </p>
+                      Still unclear? Explain in simpler English with real examples
                     </button>
                   </div>
                 )}
                 {loading && (
                   <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
-                      <Bot className="h-4 w-4 text-primary" />
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Bot className="h-4 w-4" />
                     </div>
-                    <div className="p-3 bg-card border-2 border-border rounded">
+                    <div className="rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 shadow-xs">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     </div>
                   </div>
@@ -226,21 +212,23 @@ export function AIAssistantSection() {
                   e.preventDefault();
                   send(input);
                 }}
-                className="p-4 border-t-2 border-foreground bg-card"
+                className="border-t border-border bg-card p-4"
               >
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2 rounded-full border border-input bg-background py-1.5 pl-5 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
                   <input
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Kuch bhi puch lo..."
+                    placeholder="Ask anything about your syllabus..."
+                    aria-label="Ask Study Buddy"
                     disabled={loading}
-                    className="flex-1 px-4 py-3 bg-muted text-sm border-2 border-border focus:outline-none focus:border-foreground rounded transition-colors disabled:opacity-50"
+                    className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-50"
                   />
                   <button
                     type="submit"
-                    disabled={loading}
-                    className="p-3 bg-foreground text-background rounded hover:opacity-90 transition-opacity disabled:opacity-50"
+                    disabled={loading || !input.trim()}
+                    aria-label="Send"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
                   >
                     <Send className="h-4 w-4" />
                   </button>
@@ -249,13 +237,10 @@ export function AIAssistantSection() {
             </div>
           </motion.div>
         </div>
+       </div>
       </div>
 
-      <LoginRequiredModal
-        open={showLoginModal}
-        onOpenChange={setShowLoginModal}
-        redirect="/#ai-assistant"
-      />
+      <LoginRequiredModal open={showLoginModal} onOpenChange={setShowLoginModal} redirect="/#ai-assistant" />
     </section>
   );
 }

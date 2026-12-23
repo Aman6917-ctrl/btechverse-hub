@@ -250,15 +250,18 @@ export default function Auth() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5 }}
-          className="hidden lg:flex lg:w-[44%] xl:w-[48%] flex-col justify-center px-12 xl:px-20 py-16 bg-gradient-to-br from-primary/15 via-primary/5 to-background border-r border-border/50"
+          className="dark relative hidden lg:flex lg:w-[44%] xl:w-[48%] flex-col justify-center overflow-hidden px-12 xl:px-20 py-16 bg-background text-foreground"
         >
-          <h2 className="font-display text-3xl xl:text-4xl font-bold text-foreground tracking-tight mb-4 max-w-md">
-            Notes, mentors, and interview prep — all in one place.
+          <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-accent/20 blur-[110px]" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-32 right-0 h-96 w-96 rounded-full bg-primary/30 blur-[120px]" aria-hidden />
+          <div className="bg-grid bg-fade-mask pointer-events-none absolute inset-0 opacity-30" aria-hidden />
+          <h2 className="relative font-display text-4xl xl:text-5xl font-semibold text-foreground tracking-[-0.03em] leading-[1.05] mb-5 max-w-md">
+            Notes, mentors and interview prep, <span className="font-serif font-normal italic text-accent">all in one place.</span>
           </h2>
-          <p className="text-muted-foreground text-lg mb-10 max-w-sm">
+          <p className="relative text-muted-foreground text-lg mb-10 max-w-sm">
             Create a free account, access branch-wise materials, and connect with industry mentors.
           </p>
-          <ul className="space-y-4">
+          <ul className="relative space-y-4">
             {["Branch-wise notes & PYQs", "1:1 mentor sessions", "Company-wise interview prep"].map((point, i) => (
               <motion.li
                 key={point}
@@ -267,7 +270,7 @@ export default function Auth() {
                 transition={{ delay: 0.2 + i * 0.1 }}
                 className="flex items-center gap-3 text-foreground font-medium"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary text-sm font-bold">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground text-sm font-semibold">
                   {i + 1}
                 </span>
                 {point}
@@ -291,7 +294,7 @@ export default function Auth() {
             className="bg-card/80 backdrop-blur-sm border border-border rounded-2xl p-6 sm:p-8 shadow-xl shadow-foreground/5"
           >
             <div className="text-center mb-6">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight mb-2">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-[-0.02em] mb-2">
                 {isLogin ? "Welcome back" : "Join BTechVerse"}
               </h1>
               <p className="text-muted-foreground text-sm sm:text-base">
@@ -302,7 +305,7 @@ export default function Auth() {
             <Button
               type="button"
               variant="outline"
-              className="w-full rounded-xl border-2 h-12 font-medium bg-background/50 hover:bg-muted/50 transition-colors"
+              className="w-full rounded-xl border h-12 font-medium bg-background/50 hover:bg-muted/50 transition-colors"
               onClick={handleGoogleSignIn}
               disabled={isLoading || googleLoading}
             >
@@ -339,7 +342,7 @@ export default function Auth() {
                       setEmail(e.target.value);
                       setErrors((prev) => ({ ...prev, email: undefined }));
                     }}
-                    className="pl-10 rounded-xl h-11 border-2 focus-visible:ring-2 focus-visible:ring-primary/20"
+                    className="pl-10 rounded-xl h-11 border focus-visible:ring-2 focus-visible:ring-primary/20"
                     disabled={isLoading}
                   />
                 </div>
@@ -361,7 +364,7 @@ export default function Auth() {
                       setPassword(e.target.value);
                       setErrors((prev) => ({ ...prev, password: undefined }));
                     }}
-                    className="pl-10 pr-10 rounded-xl h-11 border-2 focus-visible:ring-2 focus-visible:ring-primary/20"
+                    className="pl-10 pr-10 rounded-xl h-11 border focus-visible:ring-2 focus-visible:ring-primary/20"
                     disabled={isLoading}
                   />
                   <button

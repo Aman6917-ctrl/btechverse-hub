@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { cn } from "@/lib/utils";
-import { getApiBase } from "@/lib/api-base";
+import { apiFetch } from "@/lib/api-fetch";
 
 const TYPE_LABELS: Record<string, string> = {
   hr: "HR Questions",
@@ -236,7 +236,7 @@ export default function InterviewPrepQuestions() {
       return next;
     });
     try {
-      const res = await fetch(`${getApiBase()}/api/chat`, {
+      const res = await apiFetch(`/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -288,7 +288,7 @@ export default function InterviewPrepQuestions() {
           </Link>
 
           <div className="mb-8">
-            <h1 className="text-2xl md:text-3xl font-bold mb-2">
+            <h1 className="font-display text-3xl md:text-5xl font-semibold tracking-[-0.04em] leading-[1.05] mb-3 text-balance">
               {companyName} – {typeLabel}
             </h1>
             <p className="text-muted-foreground">
@@ -313,7 +313,7 @@ export default function InterviewPrepQuestions() {
               <li
                 key={i}
                 className={cn(
-                  "p-4 md:p-5 border-2 border-border bg-card rounded-xl hover:border-primary/30 transition-colors",
+                  "p-4 md:p-5 border border-border bg-card rounded-xl hover:border-primary/30 transition-colors",
                   (isDSA || isSQL) && "cursor-pointer",
                 )}
               >
@@ -484,7 +484,7 @@ export default function InterviewPrepQuestions() {
 
           {isHR && (
             <aside className="hidden lg:block lg:sticky lg:top-24 self-start space-y-4">
-              <div className="p-5 rounded-xl border-2 border-border bg-card shadow-sm">
+              <div className="p-5 rounded-2xl border border-border bg-card shadow-sm">
                 <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-primary" />
                   Tips for HR answers
@@ -496,7 +496,7 @@ export default function InterviewPrepQuestions() {
                   <li>Match your examples to the company and role.</li>
                 </ul>
               </div>
-              <div className="p-5 rounded-xl border-2 border-border bg-card shadow-sm">
+              <div className="p-5 rounded-2xl border border-border bg-card shadow-sm">
                 <h3 className="font-semibold text-foreground mb-3">What we score</h3>
                 <ul className="text-sm text-muted-foreground space-y-1.5">
                   <li><span className="font-medium text-foreground">Structure</span> — clear flow, intro–body–conclusion</li>

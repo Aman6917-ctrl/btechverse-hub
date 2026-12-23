@@ -67,7 +67,7 @@ export default function DsaPracticePage() {
           <div className="grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] gap-6 lg:gap-8 min-h-[calc(100vh-14rem)]">
             {/* Left: Question + static description */}
             <section className="flex flex-col min-h-0">
-              <div className="rounded-xl border-2 border-border bg-card p-5 md:p-6 shadow-sm flex flex-col gap-4">
+              <div className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-sm flex flex-col gap-4">
                 <div>
                   <span
                     className={cn(
@@ -77,7 +77,7 @@ export default function DsaPracticePage() {
                   >
                     {difficultyLabel}
                   </span>
-                  <h1 className="text-xl md:text-2xl font-bold text-foreground leading-snug">
+                  <h1 className="font-display text-xl md:text-2xl font-semibold tracking-tight text-foreground leading-snug">
                     {question}
                   </h1>
                 </div>
@@ -123,7 +123,7 @@ export default function DsaPracticePage() {
             <section className="flex flex-col flex-1 min-h-0">
               <Suspense
                 fallback={
-                  <div className="flex items-center justify-center flex-1 min-h-[400px] rounded-xl border-2 border-border bg-card text-muted-foreground text-sm">
+                  <div className="flex items-center justify-center flex-1 min-h-[400px] rounded-2xl border border-border bg-card text-muted-foreground text-sm">
                     Loading code editor…
                   </div>
                 }
@@ -131,7 +131,7 @@ export default function DsaPracticePage() {
                 <DsaCodeEditor
                   question={question}
                   height="100%"
-                  className="border-2 border-border shadow-sm flex-1 min-h-0 flex flex-col"
+                  className="border border-border shadow-sm flex-1 min-h-0 flex flex-col"
                 />
               </Suspense>
             </section>

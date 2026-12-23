@@ -58,7 +58,7 @@ export default function InterviewPrep() {
   const [searchParams] = useSearchParams();
   const companyFromUrl = searchParams.get("company") || "";
   const [company, setCompany] = useState<CompanyId | "">(
-    (VALID_IDS.has(companyFromUrl) ? companyFromUrl : "") as CompanyId | ""
+    (VALID_IDS.has(companyFromUrl as CompanyId) ? companyFromUrl : "") as CompanyId | ""
   );
   const [companyOpen, setCompanyOpen] = useState(false);
 
@@ -67,9 +67,11 @@ export default function InterviewPrep() {
   }, []);
 
   useLayoutEffect(() => {
-    if (companyFromUrl && VALID_IDS.has(companyFromUrl) && company !== companyFromUrl) {
+    if (companyFromUrl && VALID_IDS.has(companyFromUrl as CompanyId) && company !== companyFromUrl) {
       setCompany(companyFromUrl as CompanyId);
     }
+    // Sync only when the URL changes, so a manual selection is not overwritten.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyFromUrl]);
 
   return (
@@ -95,7 +97,7 @@ export default function InterviewPrep() {
             transition={{ duration: 0.5, ease: "easeOut" }}
           >
             <motion.span
-              className="sticker-green-soft mb-4 inline-block"
+              className="eyebrow"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
@@ -103,7 +105,7 @@ export default function InterviewPrep() {
               Interview Prep
             </motion.span>
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              <span className="underline-sketch">Company-wise</span> Questions
+              Company-wise questions
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
               Select a company to see HR, DSA, and SQL questions asked in their interviews.
@@ -127,7 +129,7 @@ export default function InterviewPrep() {
                   role="combobox"
                   aria-expanded={companyOpen}
                   className={cn(
-                    "w-full h-12 justify-between border-2 border-foreground rounded-xl bg-background hover:border-primary/50 font-normal",
+                    "w-full h-12 justify-between rounded-xl bg-card font-normal",
                     !company && "text-muted-foreground"
                   )}
                 >
@@ -177,10 +179,7 @@ export default function InterviewPrep() {
                   transition={{ delay: 0.1 * index, type: "spring", stiffness: 200, damping: 20 }}
                 >
                   <Link to={`/interview-prep/${company}/${type.slug}`} className="group block h-full">
-                    <div
-                      className="paper-card h-full p-6 border-2 border-border hover:border-primary/50 hover:shadow-lg hover:shadow-foreground/10 transition-all duration-300 flex flex-col"
-                      style={{ transform: `rotate(${index % 2 === 0 ? -0.5 : 0.5}deg)` }}
-                    >
+                    <div className="paper-card h-full p-6 flex flex-col">
                     <div className="p-3 w-fit rounded-lg bg-primary/10 border border-primary/20 mb-4">
                       <type.icon className="h-6 w-6 text-primary" />
                     </div>

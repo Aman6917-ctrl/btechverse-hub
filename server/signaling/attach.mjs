@@ -1,5 +1,6 @@
 import { Server as SocketIOServer } from "socket.io";
 import { registerSignalingHandlers } from "./handlers.mjs";
+import { verifyIdToken } from "../security.mjs";
 
 const LOG_PREFIX = "[signaling]";
 
@@ -39,6 +40,13 @@ export function attachSignaling(httpServer, options = {}) {
       credentials: true,
     },
     connectionStateRecovery: false,
+  });
+
+  io.use(async (socket, next) => {
+    const user = await verifyIdToken(socket.handshake.auth?.token);
+    if (!user) return next(new Error("Please log in again to join the call."));
+    socket.data.user = user;
+    next();
   });
 
   registerSignalingHandlers(io);

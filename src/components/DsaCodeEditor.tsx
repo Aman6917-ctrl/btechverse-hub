@@ -5,7 +5,7 @@ import { python } from "@codemirror/lang-python";
 import { cpp } from "@codemirror/lang-cpp";
 import { java } from "@codemirror/lang-java";
 import { StreamLanguage } from "@codemirror/language";
-import { clike } from "@codemirror/legacy-modes/mode/clike";
+import { c } from "@codemirror/legacy-modes/mode/clike";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -164,7 +164,7 @@ export function DsaCodeEditor({
     if (language === "javascript") return [javascript()];
     if (language === "java") return [java()];
     if (language === "cpp") return [cpp()];
-    if (language === "c") return [StreamLanguage.define(clike)];
+    if (language === "c") return [StreamLanguage.define(c)];
     return [javascript()];
   }, [language]);
 
@@ -192,10 +192,10 @@ export function DsaCodeEditor({
     setIsRunning(true);
     try {
       let result: RunResult;
-      if (["python", "java", "cpp", "c"].includes(language)) {
-        result = await runCodeOnServer(code, testInput, language);
+      if (language === "javascript" || language === "typescript") {
+        result = await runCodeInBrowser(code, testInput, language === "typescript");
       } else {
-        result = runCodeInBrowser(code, testInput);
+        result = await runCodeOnServer(code, testInput, language);
       }
       setRunResult(result);
       setShowOutput(true);
@@ -339,7 +339,7 @@ export function DsaCodeEditor({
                         >
                           {runResult.ok
                             ? runResult.output || "undefined"
-                            : runResult.error}
+                            : "error" in runResult ? runResult.error : ""}
                           {isUndefinedOutput && (
                             <span className="block mt-2 text-muted-foreground border-t border-border pt-2">
                               Implement solve() and return the result for your test input.
@@ -358,12 +358,12 @@ export function DsaCodeEditor({
               )}
               {language === "python" && (
                 <p className="text-xs text-muted-foreground">
-                  Python runs on the server. Ensure <code className="bg-muted px-1 rounded">python3</code> is installed.
+                  Python runs on our server.
                 </p>
               )}
               {["java", "cpp", "c"].includes(language) && (
                 <p className="text-xs text-muted-foreground">
-                  Run uses server (javac/java, g++/gcc). Ensure JDK or GCC is installed on the dev server.
+                  This language runs on our server.
                 </p>
               )}
             </div>

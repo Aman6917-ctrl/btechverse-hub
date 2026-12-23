@@ -55,8 +55,24 @@ function getBookSessionEnv() {
 }
 
 
+const escapeHtml = (v) =>
+  String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** Only contacts listed in the mentor data may receive a booking. */
+function knownMentorContact(value) {
+  if (!value) return undefined;
+  try {
+    const source = readFileSync(join(__dirname, "..", "src", "data", "mentors.ts"), "utf-8");
+    return source.includes(`"${value}"`) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function buildEmailBody(data) {
-  const { mentorName, name, year, phone, email, reasonToConnect } = data;
+  const { mentorName, name, year, phone, email, reasonToConnect } = Object.fromEntries(
+    Object.entries(data).map(([k, v]) => [k, escapeHtml(v)]),
+  );
   const html = `
 <!DOCTYPE html>
 <html>
@@ -76,14 +92,14 @@ function buildEmailBody(data) {
 </body>
 </html>`;
   const text = [
-    `New session request – ${mentorName}`,
+    `New session request – ${data.mentorName}`,
     "",
-    "Mentor: " + mentorName,
-    "Name: " + name,
-    "Year: " + year,
-    "Phone: " + phone,
-    "Email: " + email,
-    "Reason to connect: " + reasonToConnect,
+    "Mentor: " + data.mentorName,
+    "Name: " + data.name,
+    "Year: " + data.year,
+    "Phone: " + data.phone,
+    "Email: " + data.email,
+    "Reason to connect: " + data.reasonToConnect,
     "",
     "Sent from Btechverse Book Session form.",
   ].join("\n");
@@ -186,15 +202,20 @@ export async function handleBookSession(body) {
     } catch (_) {
       return { statusCode: 400, body: JSON.stringify({ error: "Invalid request body" }) };
     }
-    const { mentorName, mentorEmail, mentorWhatsapp, name, year, phone, email, reasonToConnect } = payload || {};
+    const { mentorName, name, year, phone, email, reasonToConnect } = payload || {};
+    const mentorEmail = knownMentorContact(payload?.mentorEmail);
+    const mentorWhatsapp = knownMentorContact(payload?.mentorWhatsapp);
 
   if (!name || !year || !phone || !email || !reasonToConnect || !mentorName) {
     return { statusCode: 400, body: JSON.stringify({ error: "Missing required fields" }) };
   }
+  if ([mentorName, name, year, phone, email, reasonToConnect].some((v) => typeof v !== "string" || v.length > 500)) {
+    return { statusCode: 400, body: JSON.stringify({ error: "One of the fields is too long." }) };
+  }
 
   if (!env.RESEND_API_KEY) {
     console.error("[book-session] Aborted: RESEND_API_KEY missing in .env");
-    return { statusCode: 500, body: JSON.stringify({ error: "Email not configured. Add RESEND_API_KEY in .env (get key from resend.com)." }) };
+    return { statusCode: 500, body: JSON.stringify({ error: "Booking is not available right now. Please try again later." }) };
   }
 
   const emailContent = buildEmailBody({
@@ -218,7 +239,7 @@ export async function handleBookSession(body) {
 
   if (recipients.length === 0) {
     console.error("[book-session] Aborted: No recipient. Set BOOK_SESSION_ADMIN_EMAIL=your@email.com in .env");
-    return { statusCode: 500, body: JSON.stringify({ error: "No recipient. Add BOOK_SESSION_ADMIN_EMAIL=your@email.com in .env" }) };
+    return { statusCode: 500, body: JSON.stringify({ error: "Booking is not available right now. Please try again later." }) };
   }
 
   const resendClient = new Resend(env.RESEND_API_KEY);
@@ -236,7 +257,7 @@ export async function handleBookSession(body) {
       return {
         statusCode: 500,
         body: JSON.stringify({
-          error: "Email failed: " + errMsg + ". Check RESEND_API_KEY at resend.com and use BOOK_SESSION_ADMIN_EMAIL = your Resend account email for free tier.",
+          error: "Could not send your request. Please try again later.",
         }),
       };
     }
@@ -246,7 +267,7 @@ export async function handleBookSession(body) {
     return {
       statusCode: 500,
       body: JSON.stringify({
-        error: "Email error: " + (err?.message || String(err)) + ". Add RESEND_API_KEY and BOOK_SESSION_ADMIN_EMAIL in .env (project root).",
+        error: "Could not send your request. Please try again later.",
       }),
     };
   }
@@ -284,7 +305,7 @@ export async function handleBookSession(body) {
     console.error("[book-session] Unexpected error:", err);
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: err?.message || "Server error. Check terminal for details." }),
+      body: JSON.stringify({ error: "Server error. Please try again." }),
     };
   }
 }

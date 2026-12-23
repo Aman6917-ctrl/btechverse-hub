@@ -9,7 +9,7 @@ const PRODUCTION_API_BASE = "https://btechverse-hub.onrender.com";
 
 export function getApiBase(): string {
   if (ENV_BASE) return ENV_BASE;
-  if (typeof window !== "undefined" && !window.location.hostname.includes("localhost")) {
+  if (typeof window !== "undefined" && !["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
     return PRODUCTION_API_BASE;
   }
   return "";

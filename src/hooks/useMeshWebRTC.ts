@@ -755,7 +755,9 @@ export function useMeshWebRTC({
     };
 
     socket.on(SignalingEvents.ROOM_USERS, onRoomUsers);
-    return () => socket.off(SignalingEvents.ROOM_USERS, onRoomUsers);
+    return () => {
+      socket.off(SignalingEvents.ROOM_USERS, onRoomUsers);
+    };
   }, [socket, enabled, iceReady, localStream, offerToPeer, pushLog]);
 
   // user-joined: existing members wait for offer from newcomer (no offer here)
@@ -767,7 +769,9 @@ export function useMeshWebRTC({
     };
 
     socket.on(SignalingEvents.USER_JOINED, onUserJoined);
-    return () => socket.off(SignalingEvents.USER_JOINED, onUserJoined);
+    return () => {
+      socket.off(SignalingEvents.USER_JOINED, onUserJoined);
+    };
   }, [socket, enabled, iceReady, pushLog]);
 
   // WebRTC signaling — register early so offers are not missed while ICE config loads
@@ -806,7 +810,9 @@ export function useMeshWebRTC({
       removePeer(p.socketId);
     };
     socket.on(SignalingEvents.USER_LEFT, onUserLeft);
-    return () => socket.off(SignalingEvents.USER_LEFT, onUserLeft);
+    return () => {
+      socket.off(SignalingEvents.USER_LEFT, onUserLeft);
+    };
   }, [socket, enabled, iceReady, removePeer]);
 
   // Socket reconnect

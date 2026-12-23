@@ -37,7 +37,7 @@ Built by students, for students — no paywall, no clutter.
 | **Branch-wise resources** | Notes, PYQs, and presentations for CSE, AI/ML, ECE, ME, and other branches |
 | **Interview prep** | Company-wise HR, DSA, and SQL questions; practice answers and get AI feedback (scores, improved answers) |
 | **Mentors** | Browse and book 1:1 sessions with mentors from product companies |
-| **AI Assistant** | Ask doubts in natural language; answers powered by LLM via OpenRouter |
+| **AI Assistant** | Ask doubts in natural language; answers powered by Anthropic Claude (OpenRouter fallback) |
 | **Authentication** | Email/password and Google Sign-in (Firebase) |
 | **Book a session** | Email and WhatsApp notifications (Resend, Twilio) |
 
@@ -49,7 +49,7 @@ Built by students, for students — no paywall, no clutter.
 |-------|--------------|
 | **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, Framer Motion, React Router |
 | **Auth** | Firebase Authentication |
-| **AI** | OpenRouter (GPT) via Node.js API |
+| **AI** | Anthropic Claude (OpenRouter fallback) via Node.js API |
 | **Storage** | AWS S3 (materials), Firebase (optional) |
 | **Email / SMS** | Resend, Twilio (book-session) |
 | **Backend** | Node.js (API server for chat, presign, run-code, book-session) |
@@ -114,10 +114,16 @@ npm run dev
 
 This starts:
 
-- **Frontend** — Vite dev server (e.g. http://localhost:5173)
+- **Frontend** — Vite dev server (e.g. http://localhost:8080)
 - **API** — Node server on port 3001 (chat, presign, book-session, run-code)
 
 Open the URL shown in the terminal. If port 3001 is in use, stop the process using it and run `npm run dev` again.
+
+---
+
+## API security
+
+All API routes that cost money or touch private data require a Firebase ID token. Python, Java, C and C++ execution runs only in local development; set `ENABLE_CODE_RUNNER=true` only on an isolated, sandboxed host. Deploy the frontend and API together.
 
 ---
 
