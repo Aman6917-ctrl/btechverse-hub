@@ -12,7 +12,7 @@ export function Preloader({ onReveal, onDone }: { onReveal: () => void; onDone: 
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const c = animate(0, 100, {
-      duration: 1.35,
+      duration: 0.6,
       ease: [0.65, 0, 0.35, 1],
       onUpdate: (v) => setN(Math.round(v)),
       onComplete: () => {
