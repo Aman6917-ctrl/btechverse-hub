@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,24 +7,27 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import AuthCallback from "./pages/AuthCallback";
-import BranchMaterials from "./pages/BranchMaterials";
-import Mentors from "./pages/Mentors";
-import NoteViewPage from "./pages/NoteViewPage";
-import InterviewPrep from "./pages/InterviewPrep";
-import InterviewPrepQuestions from "./pages/InterviewPrepQuestions";
-import DsaPracticePage from "./pages/DsaPracticePage";
-import SqlPracticePage from "./pages/SqlPracticePage";
-import UploadPage from "./pages/UploadPage";
 import NotFound from "./pages/NotFound";
-import Legal from "./pages/Legal";
-import PublicSubjects from "./pages/PublicSubjects";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
-import StudyRoomHub from "./pages/StudyRoomHub";
-import StudyRoomSession from "./pages/StudyRoomSession";
-import StudyRoomMeeting from "./pages/StudyRoomMeeting";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
+import { wakeApi } from "@/lib/wake-api";
+
+// Each page is downloaded only when it is visited.
+const Auth = lazy(() => import("./pages/Auth"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const BranchMaterials = lazy(() => import("./pages/BranchMaterials"));
+const Mentors = lazy(() => import("./pages/Mentors"));
+const NoteViewPage = lazy(() => import("./pages/NoteViewPage"));
+const InterviewPrep = lazy(() => import("./pages/InterviewPrep"));
+const InterviewPrepQuestions = lazy(() => import("./pages/InterviewPrepQuestions"));
+const DsaPracticePage = lazy(() => import("./pages/DsaPracticePage"));
+const SqlPracticePage = lazy(() => import("./pages/SqlPracticePage"));
+const UploadPage = lazy(() => import("./pages/UploadPage"));
+const Legal = lazy(() => import("./pages/Legal"));
+const PublicSubjects = lazy(() => import("./pages/PublicSubjects"));
+const StudyRoomHub = lazy(() => import("./pages/StudyRoomHub"));
+const StudyRoomSession = lazy(() => import("./pages/StudyRoomSession"));
+const StudyRoomMeeting = lazy(() => import("./pages/StudyRoomMeeting"));
 
 const queryClient = new QueryClient();
 
@@ -57,7 +60,9 @@ function ScrollToTopOnMentors() {
   return null;
 }
 
-const App = () => (
+const App = () => {
+  useEffect(() => wakeApi(), []);
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AuthProvider>
@@ -73,6 +78,7 @@ const App = () => (
           <ScrollToTopOnMentors />
           <ScrollProgressBar />
           <AnalyticsConsent />
+          <Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -97,10 +103,12 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

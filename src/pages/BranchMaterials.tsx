@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { BranchMaterialsData, MaterialItem } from "@/types/branch-materials";
 import { loadBranchResourcesFromFirestore } from "@/lib/resources-firestore";
 import { apiFetch } from "@/lib/api-fetch";
+import { wakeApi } from "@/lib/wake-api";
 
 const BRANCH_NAMES: Record<string, string> = {
   CSE: "Computer Science Engineering",
@@ -57,6 +58,10 @@ function MaterialCard({
   const openViewPage = async () => {
     if (viewLoading) return;
     setViewLoading(true);
+    const slow = window.setTimeout(
+      () => toast({ title: "Opening your note…", description: "The server is starting up. This can take up to 30 seconds." }),
+      3000,
+    );
     try {
       const res = await apiFetch(`/api/presign?url=${encodeURIComponent(item.url)}`);
       const data = await res.json().catch(() => ({}));
@@ -89,6 +94,7 @@ function MaterialCard({
         variant: "destructive",
       });
     } finally {
+      window.clearTimeout(slow);
       setViewLoading(false);
     }
   };
@@ -206,6 +212,8 @@ export default function BranchMaterials() {
 
   const branchCode = code ? decodeURIComponent(code) : "";
   const branchName = BRANCH_NAMES[branchCode] || branchCode;
+
+  useEffect(() => wakeApi(), []);
 
   useEffect(() => {
     if (!branchCode) {
