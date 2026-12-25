@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import type { BranchMaterialsData, MaterialItem } from "@/types/branch-materials";
 import { loadBranchResourcesFromFirestore } from "@/lib/resources-firestore";
-import { apiFetch } from "@/lib/api-fetch";
+import { getSignedUrl, peekSignedUrl } from "@/lib/signed-url";
+import { readMaterials, writeMaterials } from "@/lib/materials-cache";
 import { wakeApi } from "@/lib/wake-api";
 
 const BRANCH_NAMES: Record<string, string> = {
@@ -52,51 +53,27 @@ function MaterialCard({
   icon: React.ElementType;
 }) {
   const [loading, setLoading] = useState(false);
-  const [viewLoading, setViewLoading] = useState(false);
   const { toast } = useToast();
 
-  const openViewPage = async () => {
-    if (viewLoading) return;
-    setViewLoading(true);
-    const slow = window.setTimeout(
-      () => toast({ title: "Opening your note…", description: "The server is starting up. This can take up to 30 seconds." }),
-      3000,
-    );
-    try {
-      const res = await apiFetch(`/api/presign?url=${encodeURIComponent(item.url)}`);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) {
-        if (isLikelyS3(item.url)) {
-          toast({
-            title: "Cannot open note",
-            description: data.error || "Please try again in a moment.",
-            variant: "destructive",
-          });
-        } else {
-          toast({ title: "Error", description: data.error || "Could not open", variant: "destructive" });
-        }
-        return;
-      }
-      const token = `n${Date.now()}`;
-      const payload = JSON.stringify({ url: data.url, title: item.name, subject: item.subject || "" });
-      const storageKey = `noteView_${token}`;
-      localStorage.setItem(storageKey, payload);
-      try {
-        sessionStorage.setItem(storageKey, payload);
-      } catch {
-        /* private mode */
-      }
-      window.open(`/view?pending=${token}`, "_blank", "noopener,noreferrer");
-    } catch {
-      toast({
-        title: "Cannot open note",
-        description: "Network error. Try again.",
-        variant: "destructive",
-      });
-    } finally {
-      window.clearTimeout(slow);
-      setViewLoading(false);
-    }
+  /** Start fetching the link as soon as the student points at a button. */
+  const prepare = () => {
+    wakeApi();
+    getSignedUrl(item.url).catch(() => {
+      /* the click will show the error */
+    });
+  };
+
+  // The tab opens at once; if the link is not ready yet, the note page waits for it.
+  const openViewPage = () => {
+    const token = `n${Date.now()}`;
+    const payload = JSON.stringify({
+      fileUrl: item.url,
+      url: peekSignedUrl(item.url),
+      title: item.name,
+      subject: item.subject || "",
+    });
+    localStorage.setItem(`noteView_${token}`, payload);
+    window.open(`/view?pending=${token}`, "_blank", "noopener,noreferrer");
   };
 
   const handleDownload = async (e: React.MouseEvent) => {
@@ -104,31 +81,18 @@ function MaterialCard({
     if (loading) return;
     setLoading(true);
     try {
-      const res = await apiFetch(`/api/presign?url=${encodeURIComponent(item.url)}`);
-      const data = await res.json().catch(() => ({}));
-      const targetUrl = res.ok && data.url ? data.url : res.ok ? item.url : null;
-      if (targetUrl) {
-        const a = document.createElement("a");
-        a.href = targetUrl;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } else if (!res.ok && isLikelyS3(item.url)) {
-        toast({
-          title: "Cannot open file",
-          description: data.error || "Please try again in a moment.",
-          variant: "destructive",
-        });
-      } else if (!res.ok) {
-        toast({ title: "Error", description: data.error || "Could not open file", variant: "destructive" });
-      }
-    } catch {
+      const a = document.createElement("a");
+      a.href = await getSignedUrl(item.url);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
       if (isLikelyS3(item.url)) {
         toast({
           title: "Cannot open file",
-          description: "Network problem. Please try again.",
+          description: err instanceof Error ? err.message : "Please try again.",
           variant: "destructive",
         });
       } else {
@@ -171,6 +135,8 @@ function MaterialCard({
           size="sm"
           className="flex-1"
           onClick={handleDownload}
+          onPointerEnter={prepare}
+          onFocus={prepare}
           disabled={loading}
         >
           {loading ? (
@@ -185,10 +151,12 @@ function MaterialCard({
           size="icon"
           className="shrink-0 h-9 w-9"
           onClick={openViewPage}
-          disabled={viewLoading}
-          title={viewLoading ? "Opening…" : "View with AI assistant"}
+          onPointerEnter={prepare}
+          onFocus={prepare}
+          title="View with AI assistant"
+          aria-label="View with AI assistant"
         >
-          {viewLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
+          <Eye className="h-4 w-4" />
         </Button>
       </div>
     </div>
@@ -221,15 +189,18 @@ export default function BranchMaterials() {
       return;
     }
     let cancelled = false;
-    setLoading(true);
+    const cached = readMaterials(branchCode);
+    setData(cached);
+    setLoading(!cached);
     setError(null);
     loadBranchResourcesFromFirestore(branchCode)
       .then((firestoreData) => {
         if (cancelled) return;
         setData(firestoreData);
+        if (firestoreData) writeMaterials(branchCode, firestoreData);
       })
       .catch((err) => {
-        if (!cancelled) {
+        if (!cancelled && !cached) {
           const msg = err instanceof Error ? err.message : "Could not load materials";
           const isPermission =
             typeof msg === "string" &&

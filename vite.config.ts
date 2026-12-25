@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
     },
     proxy: {
       "/api": { target: apiTarget, changeOrigin: true },
+      "/health": { target: apiTarget, changeOrigin: true },
       // Socket.IO: WebSocket + long-polling to same backend as REST API
       "/socket.io": {
         target: "http://localhost:3001",

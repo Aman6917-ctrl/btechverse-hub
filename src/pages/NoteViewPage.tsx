@@ -4,6 +4,7 @@ import { useSearchParams, Link } from "react-router-dom";
 import { Bot, User, Send, Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api-fetch";
+import { getSignedUrl } from "@/lib/signed-url";
 
 type ChatMsg = { type: "user" | "bot"; message: string };
 
@@ -45,9 +46,14 @@ export default function NoteViewPage() {
         setPdfError("Session expired. Wapas jaa kar View dobara dabayein.");
         return;
       }
-      const data = JSON.parse(raw) as { url?: string; title?: string; subject?: string };
-      if (data.url) {
-        setPdfUrl(data.url);
+      const data = JSON.parse(raw) as { url?: string; fileUrl?: string; title?: string; subject?: string };
+      if (data.url || data.fileUrl) {
+        if (data.url) setPdfUrl(data.url);
+        else {
+          getSignedUrl(data.fileUrl!)
+            .then(setPdfUrl)
+            .catch((err) => setPdfError(err instanceof Error ? err.message : "Document load nahi ho paya."));
+        }
         setViewTitle(data.title ?? "Note");
         setViewSubject(data.subject ?? "");
         setMessages([
