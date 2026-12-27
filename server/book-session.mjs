@@ -232,6 +232,8 @@ export async function handleBookSession(body) {
     const result = await resendClient.emails.send({
       from: fromEmail,
       to: recipients,
+      // "Reply" should reach the student, not the sending address.
+      replyTo: /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) ? email : undefined,
       subject,
       html: emailContent.html,
       text: emailContent.text,
