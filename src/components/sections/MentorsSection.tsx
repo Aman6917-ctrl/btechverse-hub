@@ -8,11 +8,13 @@ import { LoginRequiredModal } from "@/components/LoginRequiredModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { mentors as allMentors } from "@/data/mentors";
 import { MentorCard } from "@/components/MentorCard";
+import { usePlanAccess } from "@/lib/use-plan-access";
 
 const mentors = allMentors.slice(0, 4);
 
 export function MentorsSection() {
   const { user } = useAuth();
+  const { paidOnly, hasPlan, refresh } = usePlanAccess();
   const [bookModalMentor, setBookModalMentor] = useState<string | null>(null);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
@@ -46,6 +48,8 @@ export function MentorsSection() {
             >
               <MentorCard
                 mentor={mentor}
+                paidOnly={paidOnly}
+                hasPlan={hasPlan}
                 onBook={() => {
                   if (!mentor.available) return;
                   if (!user) {
@@ -61,7 +65,11 @@ export function MentorsSection() {
 
         <BookSessionModal
           open={!!bookModalMentor}
-          onOpenChange={(open) => !open && setBookModalMentor(null)}
+          onOpenChange={(open) => {
+            if (open) return;
+            setBookModalMentor(null);
+            refresh();
+          }}
           mentorName={bookModalMentor ?? ""}
           mentorEmail={allMentors.find((m) => m.name === bookModalMentor)?.email}
           mentorWhatsapp={allMentors.find((m) => m.name === bookModalMentor)?.whatsapp}

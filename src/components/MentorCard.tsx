@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Briefcase, Building2, Calendar, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SpotlightCard } from "@/components/motion/primitives";
@@ -57,11 +58,20 @@ function Avatar({ mentor }: { mentor: Mentor }) {
   );
 }
 
-export function MentorCard({ mentor, onBook }: { mentor: Mentor; onBook: () => void }) {
+type MentorCardProps = {
+  mentor: Mentor;
+  onBook: () => void;
+  /** Sessions need a plan, and whether this student has one. */
+  paidOnly?: boolean;
+  hasPlan?: boolean;
+};
+
+export function MentorCard({ mentor, onBook, paidOnly, hasPlan }: MentorCardProps) {
   const { title, company } = splitRole(mentor.role);
   const shown = mentor.expertise.slice(0, MAX_SKILLS);
   const extra = mentor.expertise.length - shown.length;
-  const isFree = /free/i.test(mentor.price);
+  const isFree = !paidOnly && /free/i.test(mentor.price);
+  const locked = mentor.available && paidOnly && !hasPlan;
 
   return (
     <SpotlightCard className="h-full p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg">
@@ -93,7 +103,7 @@ export function MentorCard({ mentor, onBook }: { mentor: Mentor; onBook: () => v
                 : "rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground"
             }
           >
-            {mentor.price}
+            {paidOnly ? "From ₹199" : mentor.price}
           </span>
         </div>
 
@@ -136,21 +146,27 @@ export function MentorCard({ mentor, onBook }: { mentor: Mentor; onBook: () => v
           )}
         </div>
 
-        <Button
-          variant={mentor.available ? "default" : "outline"}
-          className="mt-auto w-full"
-          disabled={!mentor.available}
-          onClick={onBook}
-        >
-          {mentor.available ? (
-            <>
-              <Calendar />
-              Book session
-            </>
-          ) : (
-            "Join waitlist"
-          )}
-        </Button>
+        {locked ? (
+          <Button className="mt-auto w-full" asChild>
+            <Link to="/#pricing">Get a plan to book</Link>
+          </Button>
+        ) : (
+          <Button
+            variant={mentor.available ? "default" : "outline"}
+            className="mt-auto w-full"
+            disabled={!mentor.available}
+            onClick={onBook}
+          >
+            {mentor.available ? (
+              <>
+                <Calendar />
+                Book session
+              </>
+            ) : (
+              "Join waitlist"
+            )}
+          </Button>
+        )}
       </div>
     </SpotlightCard>
   );

@@ -61,8 +61,30 @@ describe("payments", () => {
       { plan: "starter", validDays: 30, paidAt: new Date(Date.now() - 40 * day).toISOString() },
       { plan: "interview", validDays: 45, paidAt: new Date(Date.now() - day).toISOString() },
     ]);
-    const out = await createPayments({ env, find }).mine(user);
+    const out = await createPayments({ env, find, spent: async () => [] }).mine(user);
     expect((out.body as { plans: { plan: string }[] }).plans.map((p) => p.plan)).toEqual(["interview"]);
     expect(find).toHaveBeenCalledWith("u1");
+  });
+  it("allows one mentor session per paid plan, and returns it when the request fails", async () => {
+    const used = new Set<string>();
+    const find = async () => [{ orderId: "order_1", plan: "starter", validDays: 30, paidAt: new Date().toISOString() }];
+    const payments = createPayments({
+      env,
+      find,
+      take: async (id: string) => !used.has(id) && !!used.add(id),
+      giveBack: async (id: string) => void used.delete(id),
+      spent: async () => [...used],
+    });
+    const release = await payments.claimSession(user, "Mentor");
+    expect(release).not.toBeNull();
+    expect(await payments.claimSession(user, "Mentor")).toBeNull();
+    expect((await payments.mine(user)).body).toEqual({ plans: [] });
+    await release!();
+    expect(await payments.claimSession(user, "Mentor")).not.toBeNull();
+  });
+  it("needs a plan for a session only while payments are open", async () => {
+    const find = async () => [];
+    expect(await createPayments({ env, find }).claimSession(user, "Mentor")).toBeNull();
+    expect(await createPayments({ env: {}, find }).claimSession(user, "Mentor")).not.toBeNull();
   });
 });

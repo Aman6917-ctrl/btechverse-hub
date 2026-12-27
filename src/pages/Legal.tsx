@@ -22,13 +22,14 @@ const docs: Record<"privacy" | "terms" | "refunds", Doc> = {
           "Mentor booking: the name, year, phone number, email and reason you enter. They are sent to the Btechverse team and the mentor you chose.",
           "AI Study Buddy: the messages you type, sent to an AI provider to generate the answer. Do not include private or sensitive information.",
           "Code practice: code you run in Python, Java, C or C++ is sent to our server. JavaScript and TypeScript run in your browser.",
+          "Paid plans: if you press “I'm interested”, your account email is sent to the Btechverse team. If you buy a plan, we keep your account email, the plan, the amount and the order and payment IDs. Card, UPI and bank details are entered with Razorpay and we never see them.",
           "Usage analytics: only if you allow it, which pages and features are used.",
         ],
       },
       {
         heading: "Services that process data for us",
         body: [
-          "Google Firebase (sign in, database, analytics), Netlify (website), Render (server), Amazon Web Services (files), Anthropic or OpenRouter (AI answers), Resend (email) and Twilio (WhatsApp booking messages). Fonts load from Google Fonts.",
+          "Google Firebase (sign in, database, analytics), Netlify (website), Render (server), Amazon Web Services (files), Anthropic or OpenRouter (AI answers), Razorpay (payments), Resend (email) and Twilio (WhatsApp booking messages). Fonts load from Google Fonts.",
           "Video calls connect participants to each other, directly or through a relay server, so participants may be able to see each other's IP address.",
         ],
       },
@@ -59,7 +60,7 @@ const docs: Record<"privacy" | "terms" | "refunds", Doc> = {
   },
   refunds: {
     title: "Refund Policy",
-    intro: "Paid mentorship plans are not on sale yet. These rules will apply to them when they open.",
+    intro: "These rules apply to paid mentorship plans.",
     sections: [
       {
         heading: "Full refund",

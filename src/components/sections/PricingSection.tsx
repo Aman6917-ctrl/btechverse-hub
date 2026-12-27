@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api-fetch";
 import { getApiBase } from "@/lib/api-base";
 import { buyPlan } from "@/lib/checkout";
+import { PLANS_CHANGED } from "@/lib/use-plan-access";
 
 /** Until the server has payments switched on, buttons only record interest. Ids match the server. */
 const PLANS = [
@@ -54,6 +55,17 @@ export function PricingSection() {
 
   // Plans already paid for, so a student sees them and does not pay twice.
   const [owned, setOwned] = useState<Record<string, string>>({});
+  const [plansVersion, setPlansVersion] = useState(0);
+
+  useEffect(() => {
+    // A booked session uses up its plan, so the button must offer it again.
+    const reload = () => {
+      setSent([]);
+      setPlansVersion((v) => v + 1);
+    };
+    window.addEventListener(PLANS_CHANGED, reload);
+    return () => window.removeEventListener(PLANS_CHANGED, reload);
+  }, []);
 
   useEffect(() => {
     setOwned({});
@@ -71,7 +83,7 @@ export function PricingSection() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, plansVersion]);
 
   const buy = async (plan: string, name: string) => {
     if (!user) return setShowLogin(true);
@@ -79,6 +91,7 @@ export function PricingSection() {
     try {
       const result = await buyPlan(plan, name, user.email ?? undefined);
       if (result === "paid") {
+        window.dispatchEvent(new Event(PLANS_CHANGED));
         setSent((list) => [...list, plan]);
         toast({ title: "Payment received", description: "We will email you to schedule your session." });
       } else if (result === "pending") {

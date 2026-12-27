@@ -49,16 +49,16 @@ async function firestore(serviceAccountJson) {
   if (!tokenRes.ok) throw new Error(`Google token request failed (${tokenRes.status})`);
   const { access_token: token } = await tokenRes.json();
   const root = `https://firestore.googleapis.com/v1/projects/${account.project_id}/databases/(default)/documents`;
-  return (path, body) =>
+  return (path, body, method = "POST") =>
     fetch(`${root}${path}`, {
-      method: "POST",
+      method,
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: body && JSON.stringify(body),
     });
 }
 
 /** Creates the document; returns false when it already exists. */
-async function saveToFirestore(serviceAccountJson, id, data) {
+async function saveToFirestore(serviceAccountJson, collection, id, data) {
   const post = await firestore(serviceAccountJson);
   const fields = Object.fromEntries(
     Object.entries(data).map(([key, value]) => [
@@ -66,17 +66,23 @@ async function saveToFirestore(serviceAccountJson, id, data) {
       typeof value === "number" ? { integerValue: String(value) } : { stringValue: String(value) },
     ]),
   );
-  const res = await post(`/purchases?documentId=${encodeURIComponent(id)}`, { fields });
+  const res = await post(`/${collection}?documentId=${encodeURIComponent(id)}`, { fields });
   if (res.status === 409) return false;
   if (!res.ok) throw new Error(`Firestore write failed (${res.status})`);
   return true;
 }
 
-async function findInFirestore(serviceAccountJson, uid) {
+async function removeFromFirestore(serviceAccountJson, collection, id) {
+  const call = await firestore(serviceAccountJson);
+  const res = await call(`/${collection}/${encodeURIComponent(id)}`, undefined, "DELETE");
+  if (!res.ok) throw new Error(`Firestore delete failed (${res.status})`);
+}
+
+async function findInFirestore(serviceAccountJson, collection, uid) {
   const post = await firestore(serviceAccountJson);
   const res = await post(":runQuery", {
     structuredQuery: {
-      from: [{ collectionId: "purchases" }],
+      from: [{ collectionId: collection }],
       where: { fieldFilter: { field: { fieldPath: "uid" }, op: "EQUAL", value: { stringValue: uid } } },
     },
   });
@@ -121,10 +127,18 @@ async function sendPurchaseEmails(env, purchase) {
   }
 }
 
-export function createPayments({ env = process.env, request = fetch, save, find, notify } = {}) {
-  const store = save || ((id, data) => saveToFirestore(env.FIREBASE_SERVICE_ACCOUNT, id, data));
+/**
+ * A plan is good for one session request. "sessions/{orderId}" marks it as used;
+ * Firestore creates a document only once, so two requests cannot share a plan.
+ */
+export function createPayments({ env = process.env, request = fetch, save, find, notify, take, giveBack, spent } = {}) {
+  const account = () => env.FIREBASE_SERVICE_ACCOUNT;
+  const store = save || ((id, data) => saveToFirestore(account(), "purchases", id, data));
+  const use = take || ((id, data) => saveToFirestore(account(), "sessions", id, data));
+  const undo = giveBack || ((id) => removeFromFirestore(account(), "sessions", id));
+  const usedOrders = spent || (async (uid) => (await findInFirestore(account(), "sessions", uid)).map((s) => s.orderId));
   const tell = notify || ((purchase) => sendPurchaseEmails(env, purchase));
-  const lookup = find || ((uid) => findInFirestore(env.FIREBASE_SERVICE_ACCOUNT, uid));
+  const lookup = find || ((uid) => findInFirestore(account(), "purchases", uid));
   const enabled = () =>
     env.PAYMENTS_ENABLED === "true" &&
     !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET && env.FIREBASE_SERVICE_ACCOUNT);
@@ -165,15 +179,36 @@ export function createPayments({ env = process.env, request = fetch, save, find,
     return true;
   }
 
+  /** Paid plans still inside their validity, oldest first. */
+  async function activePurchases(uid) {
+    return (await lookup(uid))
+      .map((p) => ({ ...p, validTill: new Date(Date.parse(p.paidAt) + p.validDays * 86_400_000).toISOString() }))
+      .filter((p) => Date.parse(p.validTill) > Date.now())
+      .sort((a, b) => Date.parse(a.paidAt) - Date.parse(b.paidAt));
+  }
+
   return {
+    /**
+     * Mentor sessions are paid once payments are open. Returns null when the student has no unused plan,
+     * otherwise a function that gives the session back if the request could not be sent.
+     */
+    async claimSession(user, mentorName) {
+      if (!enabled()) return async () => {};
+      for (const { orderId } of await activePurchases(user.uid)) {
+        const data = { orderId, uid: user.uid, mentorName: String(mentorName).slice(0, 200), usedAt: new Date().toISOString() };
+        if (await use(orderId, data)) return () => undo(orderId);
+      }
+      return null;
+    },
+
     config: () => ({ statusCode: 200, body: { enabled: enabled(), testMode: !!env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") } }),
 
-    /** Plans this student has paid for that are still valid. */
+    /** Plans this student has paid for, still valid and not yet used for a session. */
     async mine(user) {
       if (!env.FIREBASE_SERVICE_ACCOUNT) return { statusCode: 200, body: { plans: [] } };
-      const plans = (await lookup(user.uid))
-        .map((p) => ({ plan: p.plan, validTill: new Date(Date.parse(p.paidAt) + p.validDays * 86_400_000).toISOString() }))
-        .filter((p) => Date.parse(p.validTill) > Date.now());
+      const active = await activePurchases(user.uid);
+      const used = new Set(active.length ? await usedOrders(user.uid) : []);
+      const plans = active.filter((p) => !used.has(p.orderId)).map((p) => ({ plan: p.plan, validTill: p.validTill }));
       return { statusCode: 200, body: { plans } };
     },
 

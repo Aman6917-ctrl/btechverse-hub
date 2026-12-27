@@ -5,16 +5,25 @@ import { Footer } from "@/components/layout/Footer";
 import { MentorCard } from "@/components/MentorCard";
 import { BookSessionModal } from "@/components/BookSessionModal";
 import { mentors } from "@/data/mentors";
+import { usePlanAccess } from "@/lib/use-plan-access";
 import type { Mentor } from "@/data/mentors";
 
-function MentorItem({ mentor }: { mentor: Mentor }) {
+function MentorItem({ mentor, access }: { mentor: Mentor; access: ReturnType<typeof usePlanAccess> }) {
   const [bookModalOpen, setBookModalOpen] = useState(false);
   return (
     <>
-      <MentorCard mentor={mentor} onBook={() => mentor.available && setBookModalOpen(true)} />
+      <MentorCard
+        mentor={mentor}
+        paidOnly={access.paidOnly}
+        hasPlan={access.hasPlan}
+        onBook={() => mentor.available && setBookModalOpen(true)}
+      />
       <BookSessionModal
         open={bookModalOpen}
-        onOpenChange={setBookModalOpen}
+        onOpenChange={(open) => {
+          setBookModalOpen(open);
+          if (!open) access.refresh();
+        }}
         mentorName={mentor.name}
         mentorEmail={mentor.email}
         mentorWhatsapp={mentor.whatsapp}
@@ -30,6 +39,7 @@ function scrollToTop() {
 }
 
 export default function Mentors() {
+  const access = usePlanAccess();
   useLayoutEffect(() => {
     scrollToTop();
     const t1 = setTimeout(scrollToTop, 0);
@@ -65,7 +75,7 @@ export default function Mentors() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {mentors.map((mentor, index) => (
-              <MentorItem key={`${mentor.name}-${index}`} mentor={mentor} />
+              <MentorItem key={`${mentor.name}-${index}`} mentor={mentor} access={access} />
             ))}
           </div>
 

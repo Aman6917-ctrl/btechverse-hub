@@ -59,7 +59,7 @@ export function Footer() {
               Let&apos;s get you <span className="font-serif font-normal italic text-accent">studying smarter.</span>
             </h2>
             <p className="mx-auto mt-4 max-w-md text-base text-background/70">
-              Free notes, real mentors and a study buddy that never sleeps. One login, nothing to pay.
+              Free notes, real mentors and a study buddy that never sleeps. One login, and studying is free.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button size="xl" variant="lime" asChild>
