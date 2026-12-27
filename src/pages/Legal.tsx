@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 type Section = { heading: string; body: string[] };
 type Doc = { title: string; intro: string; sections: Section[] };
 
-const UPDATED = "23 December 2026";
+const UPDATED = "27 December 2026";
 
 const docs: Record<"privacy" | "terms" | "refunds", Doc> = {
   privacy: {
@@ -59,13 +59,26 @@ const docs: Record<"privacy" | "terms" | "refunds", Doc> = {
   },
   refunds: {
     title: "Refund Policy",
-    intro: "Btechverse does not currently charge for anything or take payments.",
+    intro: "Paid mentorship plans are not on sale yet. These rules will apply to them when they open.",
     sections: [
       {
-        heading: "Before paid features launch",
+        heading: "Full refund",
         body: [
-          "If we introduce paid services, the price, cancellation rules and refund timeline will be published here and shown before you pay.",
-          "If anyone asks you to pay for something in Btechverse's name today, do not pay, and tell us.",
+          "If no session has been scheduled yet, you can ask for a full refund within 7 days of payment.",
+        ],
+      },
+      {
+        heading: "Missed or cancelled sessions",
+        body: [
+          "If the mentor cancels or does not join, you can choose a new time or a full refund.",
+          "If you do not join and did not tell us at least 12 hours before the session, the session counts as used.",
+        ],
+      },
+      {
+        heading: "How refunds are paid",
+        body: [
+          "Approved refunds go back to the payment method you used, within 5 to 7 working days.",
+          "To ask for a refund, contact us with your account email and payment ID.",
         ],
       },
     ],
