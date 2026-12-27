@@ -153,7 +153,17 @@ async function route(req, res, url) {
   if (is("POST", "/api/book-session")) {
     const user = await requireUser(req, res, "book", 3);
     if (!user) return;
-    const out = await handleBookSession(await readBody(req));
+    const body = await readBody(req);
+    let mentorName = "";
+    try {
+      mentorName = JSON.parse(body).mentorName || "";
+    } catch {
+      /* handleBookSession rejects it */
+    }
+    const release = await payments.claimSession(user, mentorName);
+    if (!release) return send(res, 402, { error: "Mentor sessions need a paid plan. Pick one in the Plans section." });
+    const out = await handleBookSession(body);
+    if (out.statusCode !== 200) await release().catch((err) => console.error("[book-session] release failed:", err.message));
     return send(res, out.statusCode, out.body);
   }
 
