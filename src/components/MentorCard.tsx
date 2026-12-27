@@ -25,7 +25,7 @@ function splitRole(role: string) {
 }
 
 function Avatar({ mentor }: { mentor: Mentor }) {
-  const [imgError, setImgError] = useState(false);
+  const [imgError, setImgError] = useState(!mentor.image);
   return (
     <div className="relative w-fit shrink-0">
       <span className="block w-fit rounded-full bg-gradient-to-br from-accent via-primary/60 to-primary p-[2px]">

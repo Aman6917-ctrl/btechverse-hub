@@ -34,7 +34,7 @@ export default function DsaPracticePage() {
     ...dsaSet.hard.map(() => "hard" as const),
   ];
 
-  const index = Math.max(0, parseInt(questionIndex ?? "0", 10));
+  const index = Math.max(0, parseInt(questionIndex ?? "0", 10) || 0);
   const safeIndex = Math.min(index, questions.length - 1);
   const question = questions[safeIndex] ?? "";
   const difficulty = difficulties[safeIndex];

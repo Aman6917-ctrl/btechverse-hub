@@ -41,7 +41,7 @@ export default function SqlPracticePage() {
       .catch(() => setSqlJs(null));
   }, []);
 
-  const index = Math.max(0, parseInt(String(questionIndex ?? "0"), 10));
+  const index = Math.max(0, parseInt(String(questionIndex ?? "0"), 10) || 0);
   const question = getSqlQuestion(index);
   const companyName = INTERVIEW_COMPANIES.find((c) => c.id === company)?.name ?? company;
 

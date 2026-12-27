@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { safeRedirect } from "@/lib/safe-redirect";
 
 /** Legacy / bookmarked callback URL — send users to /auth or their redirect target. */
 export default function AuthCallback() {
@@ -12,18 +13,7 @@ export default function AuthCallback() {
   useEffect(() => {
     if (loading) return;
 
-    const raw = searchParams.get("redirect");
-    let target = "/";
-    if (raw) {
-      try {
-        target = decodeURIComponent(raw);
-      } catch {
-        target = raw;
-      }
-    }
-    if (!target.startsWith("/") || target === "/auth" || target.startsWith("/auth?")) {
-      target = "/";
-    }
+    const target = safeRedirect(searchParams.get("redirect"));
 
     if (user) {
       navigate(target, { replace: true });

@@ -31,6 +31,7 @@ import { Footer } from "@/components/layout/Footer";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { z } from "zod";
+import { safeRedirect } from "@/lib/safe-redirect";
 
 const emailSchema = z.string().email("Please enter a valid email address");
 const passwordSchema = z.string().min(6, "Password must be at least 6 characters");
@@ -48,15 +49,7 @@ export default function Auth() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirectTo = (() => {
-    const raw = searchParams.get("redirect");
-    if (!raw) return "/";
-    try {
-      return decodeURIComponent(raw);
-    } catch {
-      return raw;
-    }
-  })();
+  const redirectTo = safeRedirect(searchParams.get("redirect"));
   const hasRedirected = useRef(false);
 
   // Show toast when returning from Google redirect with an error (e.g. user cancelled)
