@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoginRequiredModal } from "@/components/LoginRequiredModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api-fetch";
+import { getApiBase } from "@/lib/api-base";
+import { buyPlan } from "@/lib/checkout";
 
-/** Planned plans, shown to measure demand. Nothing is charged. Ids match server/interest.mjs. */
+/** Until the server has payments switched on, buttons only record interest. Ids match the server. */
 const PLANS = [
   {
     id: null,
@@ -39,6 +41,42 @@ export function PricingSection() {
   const [sent, setSent] = useState<string[]>([]);
   const [showLogin, setShowLogin] = useState(false);
 
+  const [payments, setPayments] = useState({ enabled: false, testMode: false });
+
+  useEffect(() => {
+    fetch(`${getApiBase()}/api/payments/config`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data && setPayments({ enabled: !!data.enabled, testMode: !!data.testMode }))
+      .catch(() => {
+        /* stay in "interest" mode */
+      });
+  }, []);
+
+  const buy = async (plan: string, name: string) => {
+    if (!user) return setShowLogin(true);
+    setSending(plan);
+    try {
+      const result = await buyPlan(plan, name, user.email ?? undefined);
+      if (result === "paid") {
+        setSent((list) => [...list, plan]);
+        toast({ title: "Payment received", description: "We will email you to schedule your session." });
+      } else if (result === "pending") {
+        toast({
+          title: "Payment is being confirmed",
+          description: "If money was deducted, do not pay again. We will email you.",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Could not start the payment",
+        description: err instanceof Error ? err.message : "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setSending(null);
+    }
+  };
+
   const register = async (plan: string) => {
     if (!user) return setShowLogin(true);
     setSending(plan);
@@ -67,12 +105,14 @@ export function PricingSection() {
     <section id="pricing" className="border-t border-border py-20 md:py-24">
       <div className="container">
         <div className="section-header">
-          <span className="eyebrow">Plans · Coming soon</span>
+          <span className="eyebrow">{payments.enabled ? "Plans" : "Plans · Coming soon"}</span>
           <h2 className="section-title mt-4">
             Study for free. <span className="font-serif font-normal italic">Pay only for 1:1 help.</span>
           </h2>
           <p className="section-lead">
-            Paid mentorship plans are not on sale yet. Tell us which one you would use. Prices may change.
+            {payments.enabled
+              ? "One-time payment for 1:1 mentorship. No subscription."
+              : "Paid mentorship plans are not on sale yet. Tell us which one you would use. Prices may change."}
           </p>
         </div>
 
@@ -107,10 +147,12 @@ export function PricingSection() {
                   <Button
                     variant={highlight ? "default" : "outline"}
                     disabled={done || sending !== null}
-                    onClick={() => register(plan.id)}
+                    onClick={() => (payments.enabled ? buy(plan.id, plan.name) : register(plan.id))}
                   >
                     {sending === plan.id && <Loader2 className="animate-spin" />}
-                    {done ? "Interest saved" : "I'm interested"}
+                    {payments.enabled
+                      ? done ? "Paid" : `Buy for ${plan.price}`
+                      : done ? "Interest saved" : "I'm interested"}
                   </Button>
                 ) : (
                   <Button variant="outline" asChild>
@@ -122,7 +164,10 @@ export function PricingSection() {
           })}
         </div>
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          Clicking "I'm interested" sends your account email to the Btechverse team. No payment is taken.
+          {!payments.enabled &&
+            "Clicking \"I'm interested\" sends your account email to the Btechverse team. No payment is taken."}
+          {payments.enabled && (payments.testMode ? "Test mode: no real money is taken. " : "Payments are handled by Razorpay. ")}
+          {payments.enabled && <a href="/refund-policy" className="underline">Refund policy</a>}
         </p>
 
         <LoginRequiredModal open={showLogin} onOpenChange={setShowLogin} redirect="/#pricing" />

@@ -32,6 +32,8 @@ const { getPresignedUrl, getUploadPresignedUrl } = await import("./presign.mjs")
 const { handleChat } = await import("./chat.mjs");
 const { handleBookSession } = await import("./book-session.mjs");
 const { handleInterest } = await import("./interest.mjs");
+const { createPayments } = await import("./payments.mjs");
+const payments = createPayments();
 const { handleRunCode } = await import("./run-code.mjs");
 const { getUser, isAdminEmail, rateLimited } = await import("./security.mjs");
 
@@ -159,6 +161,25 @@ async function route(req, res, url) {
     const user = await requireUser(req, res, "interest", 5);
     if (!user) return;
     const out = await handleInterest(await readBody(req), user);
+    return send(res, out.statusCode, out.body);
+  }
+
+  if (is("GET", "/api/payments/config")) {
+    const out = payments.config();
+    return send(res, out.statusCode, out.body);
+  }
+
+  if (is("POST", "/api/payments/order") || is("POST", "/api/payments/verify")) {
+    const user = await requireUser(req, res, "payments", 10);
+    if (!user) return;
+    const step = pathname.endsWith("/order") ? "order" : "verify";
+    const out = await payments[step](await readBody(req), user);
+    return send(res, out.statusCode, out.body);
+  }
+
+  // Called by Razorpay, so there is no login; the signature is the proof.
+  if (is("POST", "/api/payments/webhook")) {
+    const out = await payments.webhook(await readBody(req), req.headers["x-razorpay-signature"]);
     return send(res, out.statusCode, out.body);
   }
 
