@@ -31,6 +31,7 @@ const PORT = Number(process.env.PORT) || Number(process.env.CHAT_API_PORT) || 30
 const { getPresignedUrl, getUploadPresignedUrl } = await import("./presign.mjs");
 const { handleChat } = await import("./chat.mjs");
 const { handleBookSession } = await import("./book-session.mjs");
+const { handleInterest } = await import("./interest.mjs");
 const { handleRunCode } = await import("./run-code.mjs");
 const { getUser, isAdminEmail, rateLimited } = await import("./security.mjs");
 
@@ -151,6 +152,13 @@ async function route(req, res, url) {
     const user = await requireUser(req, res, "book", 3);
     if (!user) return;
     const out = await handleBookSession(await readBody(req));
+    return send(res, out.statusCode, out.body);
+  }
+
+  if (is("POST", "/api/interest")) {
+    const user = await requireUser(req, res, "interest", 5);
+    if (!user) return;
+    const out = await handleInterest(await readBody(req), user);
     return send(res, out.statusCode, out.body);
   }
 
