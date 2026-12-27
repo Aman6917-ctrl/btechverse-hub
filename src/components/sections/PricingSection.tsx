@@ -52,6 +52,27 @@ export function PricingSection() {
       });
   }, []);
 
+  // Plans already paid for, so a student sees them and does not pay twice.
+  const [owned, setOwned] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setOwned({});
+    if (!user) return;
+    let cancelled = false;
+    apiFetch("/api/payments/mine")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.plans) return;
+        setOwned(Object.fromEntries(data.plans.map((p: { plan: string; validTill: string }) => [p.plan, p.validTill])));
+      })
+      .catch(() => {
+        /* buttons stay as they are */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
   const buy = async (plan: string, name: string) => {
     if (!user) return setShowLogin(true);
     setSending(plan);
@@ -119,7 +140,8 @@ export function PricingSection() {
         <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
           {PLANS.map((plan) => {
             const highlight = "highlight" in plan;
-            const done = !!plan.id && sent.includes(plan.id);
+            const validTill = plan.id ? owned[plan.id] : undefined;
+            const done = !!plan.id && (sent.includes(plan.id) || !!validTill);
             return (
               <div
                 key={plan.name}
@@ -150,7 +172,9 @@ export function PricingSection() {
                     onClick={() => (payments.enabled ? buy(plan.id, plan.name) : register(plan.id))}
                   >
                     {sending === plan.id && <Loader2 className="animate-spin" />}
-                    {payments.enabled
+                    {validTill
+                      ? `Active till ${new Date(validTill).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`
+                      : payments.enabled
                       ? done ? "Paid" : `Buy for ${plan.price}`
                       : done ? "Interest saved" : "I'm interested"}
                   </Button>

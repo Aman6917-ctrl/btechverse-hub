@@ -29,8 +29,7 @@ function signatureMatches(payload, signature, secret) {
   return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
-/** Creates the document; returns false when it already exists. */
-async function saveToFirestore(serviceAccountJson, id, data) {
+async function firestore(serviceAccountJson) {
   const account = JSON.parse(serviceAccountJson);
   const now = Math.floor(Date.now() / 1000);
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -49,39 +48,83 @@ async function saveToFirestore(serviceAccountJson, id, data) {
   });
   if (!tokenRes.ok) throw new Error(`Google token request failed (${tokenRes.status})`);
   const { access_token: token } = await tokenRes.json();
+  const root = `https://firestore.googleapis.com/v1/projects/${account.project_id}/databases/(default)/documents`;
+  return (path, body) =>
+    fetch(`${root}${path}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+}
 
+/** Creates the document; returns false when it already exists. */
+async function saveToFirestore(serviceAccountJson, id, data) {
+  const post = await firestore(serviceAccountJson);
   const fields = Object.fromEntries(
     Object.entries(data).map(([key, value]) => [
       key,
       typeof value === "number" ? { integerValue: String(value) } : { stringValue: String(value) },
     ]),
   );
-  const res = await fetch(
-    `https://firestore.googleapis.com/v1/projects/${account.project_id}/databases/(default)/documents/purchases?documentId=${encodeURIComponent(id)}`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ fields }),
-    },
-  );
+  const res = await post(`/purchases?documentId=${encodeURIComponent(id)}`, { fields });
   if (res.status === 409) return false;
   if (!res.ok) throw new Error(`Firestore write failed (${res.status})`);
   return true;
 }
 
-async function emailAdmin(env, purchase) {
-  if (!env.RESEND_API_KEY || !env.BOOK_SESSION_ADMIN_EMAIL) return;
-  await new Resend(env.RESEND_API_KEY).emails.send({
-    from: normalizeFromEmail(env.RESEND_FROM_EMAIL),
-    to: env.BOOK_SESSION_ADMIN_EMAIL,
-    subject: `New payment: ${purchase.planName} (₹${purchase.amount / 100})`,
-    text: `${purchase.email} paid for ${purchase.planName}.\nOrder: ${purchase.orderId}\nPayment: ${purchase.paymentId}`,
+async function findInFirestore(serviceAccountJson, uid) {
+  const post = await firestore(serviceAccountJson);
+  const res = await post(":runQuery", {
+    structuredQuery: {
+      from: [{ collectionId: "purchases" }],
+      where: { fieldFilter: { field: { fieldPath: "uid" }, op: "EQUAL", value: { stringValue: uid } } },
+    },
   });
+  if (!res.ok) throw new Error(`Firestore query failed (${res.status})`);
+  return (await res.json())
+    .filter((row) => row.document)
+    .map((row) =>
+      Object.fromEntries(
+        Object.entries(row.document.fields).map(([key, value]) => [
+          key,
+          "integerValue" in value ? Number(value.integerValue) : value.stringValue,
+        ]),
+      ),
+    );
 }
 
-export function createPayments({ env = process.env, request = fetch, save, notify } = {}) {
+/** One mail to the team and one receipt to the student; a failure of one does not stop the other. */
+async function sendPurchaseEmails(env, purchase) {
+  if (!env.RESEND_API_KEY) return;
+  const resend = new Resend(env.RESEND_API_KEY);
+  const from = normalizeFromEmail(env.RESEND_FROM_EMAIL);
+  const admin = env.BOOK_SESSION_ADMIN_EMAIL;
+  const price = `₹${purchase.amount / 100}`;
+  const ids = `Order: ${purchase.orderId}\nPayment: ${purchase.paymentId}`;
+  const mails = [
+    admin && {
+      to: admin,
+      replyTo: purchase.email,
+      subject: `New payment: ${purchase.planName} (${price})`,
+      text: `${purchase.email} paid for ${purchase.planName}.\n${ids}`,
+    },
+    {
+      to: purchase.email,
+      replyTo: admin || undefined,
+      subject: `Your Btechverse ${purchase.planName} plan`,
+      text: `We received your payment of ${price} for ${purchase.planName}, valid for ${purchase.validDays} days.\nWe will email you to schedule your session.\n\n${ids}`,
+    },
+  ].filter(Boolean);
+  for (const mail of mails) {
+    const { error } = await resend.emails.send({ from, ...mail });
+    if (error) console.error("[payments] email failed:", error.name, error.message);
+  }
+}
+
+export function createPayments({ env = process.env, request = fetch, save, find, notify } = {}) {
   const store = save || ((id, data) => saveToFirestore(env.FIREBASE_SERVICE_ACCOUNT, id, data));
-  const tell = notify || ((purchase) => emailAdmin(env, purchase));
+  const tell = notify || ((purchase) => sendPurchaseEmails(env, purchase));
+  const lookup = find || ((uid) => findInFirestore(env.FIREBASE_SERVICE_ACCOUNT, uid));
   const enabled = () =>
     env.PAYMENTS_ENABLED === "true" &&
     !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET && env.FIREBASE_SERVICE_ACCOUNT);
@@ -124,6 +167,15 @@ export function createPayments({ env = process.env, request = fetch, save, notif
 
   return {
     config: () => ({ statusCode: 200, body: { enabled: enabled(), testMode: !!env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") } }),
+
+    /** Plans this student has paid for that are still valid. */
+    async mine(user) {
+      if (!env.FIREBASE_SERVICE_ACCOUNT) return { statusCode: 200, body: { plans: [] } };
+      const plans = (await lookup(user.uid))
+        .map((p) => ({ plan: p.plan, validTill: new Date(Date.parse(p.paidAt) + p.validDays * 86_400_000).toISOString() }))
+        .filter((p) => Date.parse(p.validTill) > Date.now());
+      return { statusCode: 200, body: { plans } };
+    },
 
     async order(raw, user) {
       if (!enabled()) return off;
