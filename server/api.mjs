@@ -177,6 +177,13 @@ async function route(req, res, url) {
     return send(res, out.statusCode, out.body);
   }
 
+  if (is("GET", "/api/payments/mine")) {
+    const user = await requireUser(req, res, "my-plans", 30);
+    if (!user) return;
+    const out = await payments.mine(user);
+    return send(res, out.statusCode, out.body);
+  }
+
   // Called by Razorpay, so there is no login; the signature is the proof.
   if (is("POST", "/api/payments/webhook")) {
     const out = await payments.webhook(await readBody(req), req.headers["x-razorpay-signature"]);

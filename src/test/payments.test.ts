@@ -55,4 +55,14 @@ describe("payments", () => {
     expect((await payments.verify(verifyBody(), user)).statusCode).toBe(202);
     expect(save).not.toHaveBeenCalled();
   });
+  it("lists only the plans that are still valid", async () => {
+    const day = 86_400_000;
+    const find = vi.fn(async () => [
+      { plan: "starter", validDays: 30, paidAt: new Date(Date.now() - 40 * day).toISOString() },
+      { plan: "interview", validDays: 45, paidAt: new Date(Date.now() - day).toISOString() },
+    ]);
+    const out = await createPayments({ env, find }).mine(user);
+    expect((out.body as { plans: { plan: string }[] }).plans.map((p) => p.plan)).toEqual(["interview"]);
+    expect(find).toHaveBeenCalledWith("u1");
+  });
 });
