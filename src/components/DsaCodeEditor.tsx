@@ -16,100 +16,72 @@ import {
 } from "@/components/ui/select";
 import { Code2, Play, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { runCodeInBrowser, runCodeOnServer, type RunResult } from "@/lib/runCode";
+import { runCodeInBrowser, runPythonInBrowser, type RunResult } from "@/lib/runCode";
+import { runCompiled, type CompiledLanguage } from "@/lib/run-compiled";
 
 const DEFAULT_STUBS: Record<string, string> = {
-  javascript: `// Write your solution here
+  javascript: `// "input" is your test input, already parsed from JSON.
 function solve(input) {
   // your code
   return;
 }
-
-// Example: Two Sum
-// function twoSum(nums, target) {
-//   const map = new Map();
-//   for (let i = 0; i < nums.length; i++) {
-//     const need = target - nums[i];
-//     if (map.has(need)) return [map.get(need), i];
-//     map.set(nums[i], i);
-//   }
-//   return [];
-// }
 `,
-  python: `# Write your solution here
+  python: `# "input" is your test input, already parsed from JSON.
 def solve(input):
     # your code
     pass
-
-# Example: Two Sum
-# def two_sum(nums, target):
-#     seen = {}
-#     for i, n in enumerate(nums):
-#         if target - n in seen:
-#             return [seen[target - n], i]
-#         seen[n] = i
-#     return []
 `,
-  typescript: `// Write your solution here
-function solve(input: number[]): unknown {
+  typescript: `// "input" is your test input, already parsed from JSON.
+function solve(input: any): unknown {
   // your code
   return;
 }
-
-// Example: Two Sum
-// function twoSum(nums: number[], target: number): number[] {
-//   const map = new Map<number, number>();
-//   for (let i = 0; i < nums.length; i++) {
-//     const need = target - nums[i];
-//     if (map.has(need)) return [map.get(need)!, i];
-//     map.set(nums[i], i);
-//   }
-//   return [];
-// }
 `,
-  java: `// Write your solution here
-// solve(String input) receives JSON string, e.g. "[[2,7,11,15], 9]". Return result as JSON string.
+  java: `// Read the input, solve, and print your answer.
 import java.util.*;
 
-class Solution {
-    public static String solve(String input) {
-        // parse input (JSON string), compute answer, return result as JSON string e.g. "[0, 1]"
-        return "null";
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int[] nums = new int[n];
+        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();
+
+        // your code
+
+        System.out.println(Arrays.toString(nums));
     }
 }
 `,
-  cpp: `// Write your solution here
-#include <vector>
-#include <unordered_map>
+  cpp: `// Read the input, solve, and print your answer.
+#include <bits/stdc++.h>
 using namespace std;
 
-// input: pass as needed (e.g. vector<int>& nums, int target)
-// return your result
-vector<int> solve(vector<int>& nums, int target) {
+int main() {
+    int n;
+    cin >> n;
+    vector<int> nums(n);
+    for (int &x : nums) cin >> x;
+
     // your code
-    return {};
+
+    for (int x : nums) cout << x << " ";
+    cout << endl;
 }
-
-// Example: Two Sum
-// vector<int> twoSum(vector<int>& nums, int target) {
-//     unordered_map<int, int> map;
-//     for (int i = 0; i < nums.size(); i++) {
-//         int need = target - nums[i];
-//         if (map.count(need)) return {map[need], i};
-//         map[nums[i]] = i;
-//     }
-//     return {};
-// }
 `,
-  c: `// Write your solution here
-#include <stdlib.h>
+  c: `// Read the input, solve, and print your answer.
+#include <stdio.h>
 
-// Implement your solution; input format depends on the problem
-// Return result (e.g. indices array, or pointer to result)
-int* solve(int* nums, int numsSize, int target, int* returnSize) {
-    *returnSize = 0;
+int main(void) {
+    int n, nums[1000];
+    if (scanf("%d", &n) != 1 || n > 1000) return 0;
+    for (int i = 0; i < n; i++) scanf("%d", &nums[i]);
+
     // your code
-    return NULL;
+
+    for (int i = 0; i < n; i++) printf("%d ", nums[i]);
+    printf("\\n");
+    return 0;
 }
 `,
 };
@@ -125,28 +97,45 @@ const LANGUAGE_OPTIONS = [
 
 type LangId = (typeof LANGUAGE_OPTIONS)[number]["value"];
 
+/** These are whole programs that read standard input; the others define solve(). */
+const isCompiled = (language: LangId): language is CompiledLanguage => language === "c" || language === "cpp" || language === "java";
+const LANGUAGE_KEY = "bv-code-language";
+const draftKey = (question: string, language: LangId) => `bv-code:${language}:${question}`;
+
+/** Drafts stay in this browser; a blocked storage just means they are not kept. */
+function stored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function store(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    /* ignore */
+  }
+}
+const startingCode = (question: string, language: LangId) => stored(draftKey(question, language)) ?? DEFAULT_STUBS[language];
+
 export type DsaCodeEditorProps = {
   question: string;
-  initialCode?: string;
   className?: string;
-  height?: string | number;
-  onCodeChange?: (code: string, language: string) => void;
 };
 
-const DEFAULT_TEST_INPUT = "[[2, 7, 11, 15], 9]";
-
-export function DsaCodeEditor({
-  question,
-  initialCode,
-  className,
-  height = 320,
-  onCodeChange,
-}: DsaCodeEditorProps) {
-  const [language, setLanguage] = useState<LangId>("javascript");
-  const [code, setCode] = useState(
-    () => initialCode ?? DEFAULT_STUBS.javascript,
-  );
-  const [testInput, setTestInput] = useState(DEFAULT_TEST_INPUT);
+export function DsaCodeEditor({ question, className }: DsaCodeEditorProps) {
+  const [language, setLanguage] = useState<LangId>(() => {
+    const saved = stored(LANGUAGE_KEY) as LangId | null;
+    return saved && saved in DEFAULT_STUBS ? saved : "javascript";
+  });
+  const [code, setCode] = useState(() => startingCode(question, language));
+  const [jsonInput, setJsonInput] = useState(question === "Two Sum" ? "[[2, 7, 11, 15], 9]" : "");
+  const [textInput, setTextInput] = useState("4\n2 7 11 15");
+  const compiled = isCompiled(language);
+  const testInput = compiled ? textInput : jsonInput;
+  const setTestInput = compiled ? setTextInput : setJsonInput;
   const [runResult, setRunResult] = useState<RunResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [showOutput, setShowOutput] = useState(true);
@@ -170,49 +159,49 @@ export function DsaCodeEditor({
 
   const handleEditorChange = (value: string) => {
     setCode(value);
-    onCodeChange?.(value, language);
+    store(draftKey(question, language), value);
   };
 
   const handleLanguageChange = (val: string) => {
     const next = val as LangId;
     setLanguage(next);
-    setCode(DEFAULT_STUBS[next] ?? DEFAULT_STUBS.javascript);
+    setCode(startingCode(question, next));
+    setRunResult(null);
+    store(LANGUAGE_KEY, next);
   };
 
   const resetToStub = () => {
-    const stub = DEFAULT_STUBS[language] ?? DEFAULT_STUBS.javascript;
-    setCode(stub);
-    onCodeChange?.(stub, language);
+    setCode(DEFAULT_STUBS[language]);
+    store(draftKey(question, language), null);
   };
 
-  const runSupported = true; // all languages: JS/TS in browser, Python/Java/C++/C on server
-
   const handleRun = async () => {
+    if (isRunning) return;
     setRunResult(null);
+    setShowOutput(true);
     setIsRunning(true);
     try {
-      let result: RunResult;
-      if (language === "javascript" || language === "typescript") {
-        result = await runCodeInBrowser(code, testInput, language === "typescript");
-      } else {
-        result = await runCodeOnServer(code, testInput, language);
-      }
-      setRunResult(result);
-      setShowOutput(true);
+      setRunResult(
+        isCompiled(language)
+          ? await runCompiled(language, code, testInput)
+          : language === "python"
+          ? await runPythonInBrowser(code, testInput)
+          : await runCodeInBrowser(code, testInput, language === "typescript"),
+      );
     } finally {
       setIsRunning(false);
     }
   };
 
-  const fillHeight = height === "100%";
-  const editorHeight = fillHeight ? "100%" : typeof height === "number" ? `${height}px` : height;
-
   return (
     <div
-      className={cn(
-        "rounded-xl border-2 border-border bg-card overflow-hidden flex flex-col",
-        className,
-      )}
+      className={cn("flex flex-col overflow-hidden rounded-xl border-2 border-border bg-card", className)}
+      onKeyDownCapture={(e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          void handleRun();
+        }
+      }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/40 shrink-0">
         <div className="flex items-center gap-2">
@@ -226,6 +215,7 @@ export function DsaCodeEditor({
             className="h-8 text-xs gap-1.5"
             onClick={handleRun}
             disabled={isRunning}
+            title="Ctrl/Cmd + Enter"
           >
             <Play className="h-3.5 w-3.5" />
             {isRunning ? "Running…" : "Run"}
@@ -247,17 +237,11 @@ export function DsaCodeEditor({
           </Button>
         </div>
       </div>
-      <div
-        className={cn(
-          "flex flex-col min-h-0",
-          fillHeight ? "flex-1" : undefined,
-        )}
-        style={fillHeight ? undefined : { height: typeof height === "number" ? `${height}px` : height }}
-      >
-        <div className={cn("flex-1 min-h-[200px]", fillHeight && "min-h-0")}>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="h-[360px] lg:h-auto lg:min-h-[180px] lg:flex-1">
           <CodeMirror
             value={code}
-            height={editorHeight}
+            height="100%"
             theme="dark"
             extensions={extensions}
             onChange={handleEditorChange}
@@ -270,12 +254,12 @@ export function DsaCodeEditor({
               closeBrackets: true,
               autocompletion: false,
             }}
-            className={cn("text-sm", fillHeight && "h-full [&_.cm-editor]:h-full [&_.cm-scroller]:min-h-[200px]")}
+            className="h-full text-sm [&_.cm-editor]:h-full"
           />
         </div>
 
         {/* Test input + Output */}
-        <div ref={outputSectionRef} className="border-t border-border bg-muted/20 shrink-0">
+        <div ref={outputSectionRef} className="shrink-0 border-t border-border bg-muted/20 lg:max-h-[45%] lg:overflow-y-auto">
           <button
             type="button"
             className="flex items-center gap-2 w-full px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-muted/40 transition-colors"
@@ -288,13 +272,19 @@ export function DsaCodeEditor({
             <div className="px-3 pb-3 pt-0 space-y-2">
               <div>
                 <label className="text-xs text-muted-foreground block mb-1">
-                  Test input (JSON — e.g. <code className="bg-muted px-1 rounded">[[2,7,11,15], 9]</code> for Two Sum)
+                  {compiled ? (
+                    "Input your program reads (stdin)"
+                  ) : (
+                    <>
+                      Test input (JSON, e.g. <code className="bg-muted px-1 rounded">[[2,7,11,15], 9]</code> for Two Sum)
+                    </>
+                  )}
                 </label>
                 <textarea
                   className="w-full h-16 rounded border border-border bg-background px-2.5 py-2 text-xs font-mono resize-y focus:outline-none focus:ring-2 focus:ring-ring"
                   value={testInput}
                   onChange={(e) => setTestInput(e.target.value)}
-                  placeholder='e.g. [[2,7,11,15], 9] or {"nums":[2,7,11,15],"target":9}'
+                  placeholder={compiled ? "Type the input here" : 'e.g. [[2,7,11,15], 9] or {"nums":[2,7,11,15],"target":9}'}
                   spellCheck={false}
                 />
               </div>
@@ -322,7 +312,7 @@ export function DsaCodeEditor({
                             {!runResult.ok
                               ? "✗ Error"
                               : isUndefinedOutput
-                                ? "No return value"
+                                ? compiled ? "No output" : "No return value"
                                 : "✓ Success"}
                           </span>
                           <span className="text-xs text-muted-foreground">
@@ -342,12 +332,12 @@ export function DsaCodeEditor({
                             : "error" in runResult ? runResult.error : ""}
                           {isUndefinedOutput && (
                             <span className="block mt-2 text-muted-foreground border-t border-border pt-2">
-                              Implement solve() and return the result for your test input.
+                              {compiled ? "Print your answer to see it here." : "Implement solve() and return the result for your test input."}
                             </span>
                           )}
                           {runResult.logs.length > 0 && (
                             <span className="block mt-2 text-muted-foreground border-t border-border pt-2">
-                              console: {runResult.logs.join(" ")}
+                              {compiled ? "stderr" : "console"}: {runResult.logs.join(" ")}
                             </span>
                           )}
                         </pre>
@@ -356,16 +346,15 @@ export function DsaCodeEditor({
                   })()}
                 </div>
               )}
-              {language === "python" && (
-                <p className="text-xs text-muted-foreground">
-                  Python runs on our server.
-                </p>
-              )}
-              {["java", "cpp", "c"].includes(language) && (
-                <p className="text-xs text-muted-foreground">
-                  This language runs on our server.
-                </p>
-              )}
+              <p className="text-xs text-muted-foreground">
+                {compiled
+                  ? isRunning
+                    ? "Compiling and running. This can take up to 20 seconds."
+                    : "Runs on wandbox.org, a free online compiler: your code and input are sent there, so do not put anything private in them. Ctrl/Cmd + Enter to run."
+                  : language === "python" && isRunning
+                    ? "Running Python in your browser. The first run downloads it, which can take a while."
+                    : "Runs in your browser. Ctrl/Cmd + Enter to run. Your code is saved on this device."}
+              </p>
             </div>
           )}
         </div>

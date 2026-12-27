@@ -1,9 +1,7 @@
 /**
- * Run user code in the browser (JS/TS) or via API (Python).
+ * Run user code in the browser: JavaScript, TypeScript and Python.
  * Expects code to define a function `solve` that we call with parsed input.
  */
-import { apiFetch } from "@/lib/api-fetch";
-
 const RUN_TIMEOUT_MS = 5000;
 
 export type RunResult =
@@ -49,42 +47,42 @@ export async function runCodeInBrowser(code: string, inputJson: string, isTypeSc
   });
 }
 
-/** Run Python/Java/C++/C via API (server must implement POST /api/run-code) */
-export async function runCodeOnServer(
-  code: string,
-  inputJson: string,
-  language: "python" | "java" | "cpp" | "c",
-): Promise<RunResult> {
-  const trimmed = inputJson.trim();
-  let input: unknown = undefined;
-  if (trimmed !== "") {
-    try {
-      input = JSON.parse(trimmed);
-    } catch {
-      return { ok: false, error: "Invalid JSON in test input", logs: [] };
-    }
-  }
+const PY_LOAD_TIMEOUT_MS = 90_000;
+const PY_RUN_TIMEOUT_MS = 10_000;
+
+// Kept between runs, so Python is only loaded the first time.
+let python: Worker | undefined;
+
+/** Run Python in the browser. An endless loop is stopped by throwing the worker away. */
+export function runPythonInBrowser(code: string, inputJson: string): Promise<RunResult> {
+  const input = inputJson.trim() || "null";
   try {
-    const res = await apiFetch(`/api/run-code`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language, code, input }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      return { ok: false, error: data.error || "Server error", logs: data.logs || [] };
-    }
-    if (data.error) {
-      return { ok: false, error: data.error, logs: data.logs || [] };
-    }
-    return {
-      ok: true,
-      output: data.output ?? String(data.result ?? ""),
-      result: data.result != null ? String(data.result) : "",
-      logs: data.logs || [],
-    };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return { ok: false, error: msg, logs: [] };
+    JSON.parse(input);
+  } catch {
+    return Promise.resolve({ ok: false, error: "Invalid JSON in test input", logs: [] });
   }
+
+  const worker = (python ??= new Worker(new URL("./pyRunner.worker.ts", import.meta.url), { type: "module" }));
+  return new Promise((resolve) => {
+    let timer: ReturnType<typeof setTimeout>;
+    const finish = (result: RunResult, discard = false) => {
+      clearTimeout(timer);
+      if (discard) {
+        worker.terminate();
+        python = undefined;
+      }
+      resolve(result);
+    };
+    const limit = (ms: number, error: string) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish({ ok: false, error, logs: [] }, true), ms);
+    };
+    limit(PY_LOAD_TIMEOUT_MS, "Python took too long to load. Check your connection and try again.");
+    worker.onmessage = ({ data }) => {
+      if (data.type === "ready") return limit(PY_RUN_TIMEOUT_MS, "Time limit exceeded (10s). Check for an infinite loop.");
+      finish(data as RunResult);
+    };
+    worker.onerror = (event) => finish({ ok: false, error: event.message || "Could not run code", logs: [] }, true);
+    worker.postMessage({ code, input });
+  });
 }

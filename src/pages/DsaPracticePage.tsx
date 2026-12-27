@@ -1,6 +1,8 @@
 import { useParams, Link } from "react-router-dom";
 import { useLayoutEffect, Suspense, lazy } from "react";
 import { Navbar } from "@/components/layout/Navbar";
+import { QuestionNav } from "@/components/practice/QuestionNav";
+import { questionKey } from "@/lib/progress";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowLeft } from "lucide-react";
 import { INTERVIEW_COMPANIES } from "@/data/companies";
@@ -53,7 +55,7 @@ export default function DsaPracticePage() {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      <main className="pt-20 pb-16 md:pt-24 md:pb-20 bg-secondary/30 relative overflow-hidden min-h-[calc(100vh-8rem)]">
+      <main className="pt-20 pb-16 md:pt-24 md:pb-20 bg-secondary/30 relative overflow-clip min-h-[calc(100vh-8rem)]">
         <div className="absolute inset-0 bg-dots opacity-40" />
         <div className="container relative h-full">
           <Link
@@ -64,7 +66,9 @@ export default function DsaPracticePage() {
             Back to {companyName} DSA Questions
           </Link>
 
-          <div className="grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] gap-6 lg:gap-8 min-h-[calc(100vh-14rem)]">
+          <QuestionNav base={`/interview-prep/${company}/dsa`} index={safeIndex} total={questions.length} progressKey={questionKey("dsa", question)} />
+
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
             {/* Left: Question + static description */}
             <section className="flex flex-col min-h-0">
               <div className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-sm flex flex-col gap-4">
@@ -120,7 +124,7 @@ export default function DsaPracticePage() {
             </section>
 
             {/* Right: Code editor — fill available height */}
-            <section className="flex flex-col flex-1 min-h-0">
+            <section className="flex min-h-0 flex-col lg:sticky lg:top-20 lg:h-[max(34rem,calc(100vh-13rem))]">
               <Suspense
                 fallback={
                   <div className="flex items-center justify-center flex-1 min-h-[400px] rounded-2xl border border-border bg-card text-muted-foreground text-sm">
@@ -128,11 +132,8 @@ export default function DsaPracticePage() {
                   </div>
                 }
               >
-                <DsaCodeEditor
-                  question={question}
-                  height="100%"
-                  className="border border-border shadow-sm flex-1 min-h-0 flex flex-col"
-                />
+                {/* Keyed so each question gets its own code and output. */}
+                <DsaCodeEditor key={question} question={question} className="min-h-0 flex-1 border border-border shadow-sm" />
               </Suspense>
             </section>
           </div>
