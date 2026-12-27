@@ -7,6 +7,7 @@
  */
 import crypto from "node:crypto";
 import { Resend } from "resend";
+import { normalizeFromEmail } from "./email-from.mjs";
 
 export const PAID_PLANS = {
   starter: { name: "Starter", amount: 19900, validDays: 30 },
@@ -71,7 +72,7 @@ async function saveToFirestore(serviceAccountJson, id, data) {
 async function emailAdmin(env, purchase) {
   if (!env.RESEND_API_KEY || !env.BOOK_SESSION_ADMIN_EMAIL) return;
   await new Resend(env.RESEND_API_KEY).emails.send({
-    from: env.RESEND_FROM_EMAIL || "Btechverse <onboarding@resend.dev>",
+    from: normalizeFromEmail(env.RESEND_FROM_EMAIL),
     to: env.BOOK_SESSION_ADMIN_EMAIL,
     subject: `New payment: ${purchase.planName} (₹${purchase.amount / 100})`,
     text: `${purchase.email} paid for ${purchase.planName}.\nOrder: ${purchase.orderId}\nPayment: ${purchase.paymentId}`,

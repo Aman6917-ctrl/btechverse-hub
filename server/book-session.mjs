@@ -8,6 +8,7 @@ import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { Resend } from "resend";
+import { normalizeFromEmail } from "./email-from.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -121,22 +122,6 @@ function buildWhatsAppMessage(data) {
     "",
     "— Btechverse Book Session",
   ].join("\n");
-}
-
-/**
- * Resend expects from = "email@domain.com" or "Name <email@domain.com>".
- * Normalize env value (strip quotes, fix format) so it always passes validation.
- */
-function normalizeFromEmail(raw) {
-  const s = String(raw || "").trim().replace(/^["']|["']$/g, "").trim();
-  if (!s) return "Btechverse <onboarding@resend.dev>";
-  const match = s.match(/<([^>]+)>/);
-  const email = match ? match[1].trim() : s.includes("@") ? s : "";
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    const name = match ? s.replace(/<[^>]+>/, "").trim() || "Btechverse" : "Btechverse";
-    return `${name} <${email}>`;
-  }
-  return "Btechverse <onboarding@resend.dev>";
 }
 
 /** Send WhatsApp via Twilio. phone = E.164 e.g. 919876543210. creds = { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM } */

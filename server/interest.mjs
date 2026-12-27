@@ -3,6 +3,7 @@
  * Uses the same RESEND_API_KEY and BOOK_SESSION_ADMIN_EMAIL as Book Session.
  */
 import { Resend } from "resend";
+import { normalizeFromEmail } from "./email-from.mjs";
 
 export const PLANS = { starter: "Starter (₹199)", interview: "Interview Ready (₹599)" };
 
@@ -20,7 +21,7 @@ export async function handleInterest(body, user) {
   if (!RESEND_API_KEY || !BOOK_SESSION_ADMIN_EMAIL) return unavailable;
 
   const { error } = await new Resend(RESEND_API_KEY).emails.send({
-    from: RESEND_FROM_EMAIL || "Btechverse <onboarding@resend.dev>",
+    from: normalizeFromEmail(RESEND_FROM_EMAIL),
     to: BOOK_SESSION_ADMIN_EMAIL,
     subject: `Plan interest: ${PLANS[planId]}`,
     text: `${user.email} is interested in ${PLANS[planId]}.`,
