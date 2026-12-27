@@ -1,13 +1,15 @@
 import { useParams, Link } from "react-router-dom";
 import { useLayoutEffect, useState, useRef, useEffect } from "react";
 import { Navbar } from "@/components/layout/Navbar";
+import { QuestionNav } from "@/components/practice/QuestionNav";
+import { questionKey } from "@/lib/progress";
 import { Footer } from "@/components/layout/Footer";
 import { ArrowLeft, Database, Play, AlertCircle, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import CodeMirror from "@uiw/react-codemirror";
 import { sql } from "@codemirror/lang-sql";
 import { INTERVIEW_COMPANIES } from "@/data/companies";
-import { getSqlQuestion } from "@/data/sqlQuestions";
+import { getSqlQuestion, getSqlQuestionsList } from "@/data/sqlQuestions";
 import { Button } from "@/components/ui/button";
 
 function scrollToTop() {
@@ -50,6 +52,9 @@ export default function SqlPracticePage() {
     setError(null);
     setResult(null);
   }, [index]);
+
+  // Previous / next stays on this page, so the typed query is cleared too.
+  useEffect(() => setCode(DEFAULT_SQL), [index]);
 
   const runQuery = async () => {
     if (!sqlJs || !question) return;
@@ -109,6 +114,8 @@ export default function SqlPracticePage() {
             <ArrowLeft className="h-4 w-4" />
             Back to {companyName} SQL Questions
           </Link>
+
+          <QuestionNav base={`/interview-prep/${company}/sql`} index={index} total={getSqlQuestionsList().length} progressKey={questionKey("sql", getSqlQuestionsList()[index])} />
 
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-6 lg:gap-8 min-h-[calc(100vh-14rem)]">
             <section className="flex flex-col min-h-0">

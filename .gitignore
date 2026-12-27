@@ -27,3 +27,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets: never commit keys, whatever the file is called
+.env*
+!.env.example
+*adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*.pem
+.claude/

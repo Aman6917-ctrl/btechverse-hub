@@ -2,10 +2,15 @@ import { useParams, Link } from "react-router-dom";
 import { useLayoutEffect, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { ArrowLeft, Loader2, Sparkles, MessageSquare } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Search, Sparkles, MessageSquare } from "lucide-react";
 import { INTERVIEW_COMPANIES } from "@/data/companies";
 import { getCompanyDsaQuestions } from "@/data/companyDsaQuestions";
 import { getSqlQuestionsList } from "@/data/sqlQuestions";
+import { getHrQuestions, PLACEHOLDER_QUESTIONS } from "@/data/hrQuestions";
+import { ProgressCard } from "@/components/practice/ProgressCard";
+import { SolvedToggle } from "@/components/practice/SolvedToggle";
+import { Input } from "@/components/ui/input";
+import { questionKey, useProgress } from "@/lib/progress";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -19,115 +24,6 @@ const TYPE_LABELS: Record<string, string> = {
   sql: "SQL Questions",
 };
 
-// Generic HR questions most companies ask
-const GENERIC_HR_QUESTIONS: string[] = [
-  "Tell me about yourself.",
-  "Walk me through your resume.",
-  "Why do you want to join our company?",
-  "What do you know about our products / services?",
-  "Describe a challenging project and how you handled it.",
-  "Tell me about a time you had a conflict in a team. How did you resolve it?",
-  "Tell me about a time you failed. What did you learn?",
-  "What is your greatest strength and your biggest area of improvement?",
-  "Describe a situation where you took ownership beyond your responsibilities.",
-  "Tell me about a time you worked under a tight deadline.",
-  "Where do you see yourself in 3–5 years?",
-  "Why should we hire you over other candidates?",
-];
-
-// Company-specific HR flavors (fallbacks to GENERIC_HR_QUESTIONS)
-const COMPANY_HR_QUESTIONS: Record<string, string[]> = {
-  // Google – product + googleyness
-  google: [
-    "Why do you want to work at Google?",
-    "What is your favorite Google product and how would you improve it?",
-    "Tell me about a time you had to learn something completely new very quickly.",
-    "Tell me about a time you influenced others without having formal authority.",
-    "Describe a situation where you solved a problem in a creative way.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-
-  // Amazon – leadership principles style
-  amazon: [
-    "Give me an example of a time you showed ownership.",
-    "Tell me about a time you disagreed with your manager and what you did.",
-    "Describe a time you delivered results under a very tight deadline.",
-    "Tell me about a time you went above and beyond for a customer / stakeholder.",
-    "Give an example where you dived deep into a problem to find the root cause.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-
-  // Microsoft – collaboration & growth mindset
-  microsoft: [
-    "Why do you want to join Microsoft?",
-    "Tell me about a time you had to collaborate across teams.",
-    "Describe a situation where you received critical feedback. How did you respond?",
-    "Tell me about a time you mentored or helped a teammate grow.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-
-  // Oracle – enterprise / client focus
-  oracle: [
-    "Why do you want to work at Oracle?",
-    "Tell me about a time you dealt with an unhappy customer or stakeholder.",
-    "Describe a time you had to quickly understand a complex system or domain.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-
-  // Infosys / TCS / Accenture / Capgemini – typical Indian service MNC patterns
-  infosys: [
-    "Why do you want to start your career at Infosys?",
-    "Are you open to relocation and working in different technologies?",
-    "Tell me about a time you had to quickly pick up a new technology or subject.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-  tcs: [
-    "Why do you want to join TCS?",
-    "Are you comfortable with relocation and working in any project / domain?",
-    "Tell me about a time you adapted to a completely new environment.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-  accenture: [
-    "Why Accenture and not other service companies?",
-    "Tell me about a time you worked on a client-facing project.",
-    "Describe a situation where you had to manage multiple tasks at once.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-  capgemini: [
-    "Why do you want to join Capgemini?",
-    "Tell me about a time you worked in a diverse team.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-
-  // JP Morgan / Goldman Sachs – finance focus
-  "jpmorgan": [
-    "Why are you interested in working at JPMorgan?",
-    "Tell me about a time you handled a high-pressure or high-stakes situation.",
-    "Describe a situation where attention to detail was critical.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-  "goldman-sachs": [
-    "Why do you want to work at Goldman Sachs?",
-    "Tell me about a time you worked very long hours on a project.",
-    "Describe a time you handled confidential or sensitive information.",
-    ...GENERIC_HR_QUESTIONS,
-  ],
-};
-
-// Placeholder questions for SQL (DSA uses company-wise data from companyDsaQuestions.ts)
-const PLACEHOLDER_QUESTIONS: Record<string, string[]> = {
-  hr: GENERIC_HR_QUESTIONS,
-  sql: [
-    "Second highest salary",
-    "Nth highest salary",
-    "Duplicate emails",
-    "Employees earning more than their manager",
-    "Department-wise max salary",
-    "Rank/dense_rank window functions",
-    "Self join practice",
-    "Subquery vs JOIN performance",
-  ],
-};
 
 function scrollToTop() {
   window.scrollTo(0, 0);
@@ -196,6 +92,11 @@ export default function InterviewPrepQuestions() {
   const [loadingIndex, setLoadingIndex] = useState<number | null>(null);
   const [results, setResults] = useState<Record<number, HRAnalysisResult | { raw: string }>>({});
 
+  const { solved, toggle } = useProgress();
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState<"all" | "easy" | "medium" | "hard">("all");
+  const [status, setStatus] = useState<"all" | "todo" | "done">("all");
+
   useLayoutEffect(() => {
     scrollToTop();
   }, [company, type]);
@@ -206,7 +107,7 @@ export default function InterviewPrepQuestions() {
   let questions: string[] = [];
   let dsaDifficulty: ("easy" | "medium" | "hard")[] = [];
   if (type === "hr") {
-    questions = COMPANY_HR_QUESTIONS[company ?? ""] ?? PLACEHOLDER_QUESTIONS.hr;
+    questions = getHrQuestions(company);
   } else if (type === "dsa") {
     const dsaSet = getCompanyDsaQuestions(company);
     questions = [...dsaSet.easy, ...dsaSet.medium, ...dsaSet.hard];
@@ -224,6 +125,34 @@ export default function InterviewPrepQuestions() {
   const isHR = type === "hr";
   const isDSA = type === "dsa";
   const isSQL = type === "sql";
+
+  const isDone = (i: number) => solved.has(questionKey(type ?? "", questions[i]));
+  const all = questions.map((_, i) => i);
+  const doneCount = all.filter(isDone).length;
+  const groups = isDSA
+    ? (["easy", "medium", "hard"] as const).map((name) => {
+        const inLevel = all.filter((i) => dsaDifficulty[i] === name);
+        return {
+          label: name,
+          done: inLevel.filter(isDone).length,
+          total: inLevel.length,
+          color: { easy: "text-green-700", medium: "text-amber-700", hard: "text-red-700" }[name],
+        };
+      })
+    : [];
+  // Indexes stay the originals: practice links and typed answers depend on them.
+  const visible = all.filter(
+    (i) =>
+      questions[i].toLowerCase().includes(query.trim().toLowerCase()) &&
+      (level === "all" || dsaDifficulty[i] === level) &&
+      (status === "all" || (status === "done") === isDone(i)),
+  );
+  const nextUp = all.find((i) => !isDone(i));
+  const chip = (active: boolean) =>
+    cn(
+      "rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
+      active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
+    );
 
 
   const analyzeAnswer = async (index: number, question: string, answer: string) => {
@@ -302,73 +231,94 @@ export default function InterviewPrepQuestions() {
             </p>
           </div>
 
+          <div className="mb-6 space-y-4">
+            <ProgressCard done={doneCount} total={questions.length} groups={groups} />
+
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search questions"
+                  aria-label="Search questions"
+                  className="bg-card pl-9"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {isDSA &&
+                  (["all", "easy", "medium", "hard"] as const).map((value) => (
+                    <button key={value} type="button" aria-pressed={level === value} className={chip(level === value)} onClick={() => setLevel(value)}>
+                      {value === "all" ? "All levels" : value}
+                    </button>
+                  ))}
+                {isDSA && <span className="mx-1 h-5 w-px bg-border" aria-hidden />}
+                {(["all", "todo", "done"] as const).map((value) => (
+                  <button key={value} type="button" aria-pressed={status === value} className={chip(status === value)} onClick={() => setStatus(value)}>
+                    {value === "todo" ? "To do" : value === "done" ? "Solved" : "All"}
+                  </button>
+                ))}
+              </div>
+              {(isDSA || isSQL) && nextUp !== undefined && (
+                <Button size="sm" asChild>
+                  <Link to={`/interview-prep/${company}/${type}/practice/${nextUp}`}>
+                    {doneCount ? "Continue" : "Start practising"} <ArrowRight />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+
           <div
             className={cn(
               "grid grid-cols-1 gap-8 lg:gap-10",
               isHR && "lg:grid-cols-[1fr_300px]",
             )}
           >
-          <ul className="space-y-6 min-w-0">
-            {questions.map((q, i) => (
+          <ul className={cn("min-w-0", isHR ? "space-y-6" : "overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border self-start")}>
+            {visible.length === 0 && (
+              <li className="p-8 text-center text-sm text-muted-foreground">No question matches these filters.</li>
+            )}
+            {visible.map((i) => {
+              const q = questions[i];
+              const done = isDone(i);
+              return (
               <li
                 key={i}
                 className={cn(
-                  "p-4 md:p-5 border border-border bg-card rounded-xl hover:border-primary/30 transition-colors",
-                  (isDSA || isSQL) && "cursor-pointer",
+                  isHR
+                    ? "p-4 md:p-5 border border-border bg-card rounded-xl hover:border-primary/30 transition-colors"
+                    : "transition-colors hover:bg-muted/50",
                 )}
               >
-                {isDSA ? (
-                  <Link
-                    to={`/interview-prep/${company}/dsa/practice/${i}`}
-                    className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg -m-1 p-1"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
+                {isDSA || isSQL ? (
+                  <div className="flex items-center gap-3 px-4 py-3.5 md:px-5">
+                    <SolvedToggle done={done} label={q} onToggle={() => toggle(questionKey(type ?? "", q))} />
+                    <Link
+                      to={`/interview-prep/${company}/${type}/practice/${i}`}
+                      className="group flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <span className="w-6 shrink-0 text-right font-mono text-xs text-muted-foreground">{i + 1}</span>
+                      <span className={cn("min-w-0 flex-1 font-medium", done ? "text-muted-foreground line-through" : "text-foreground")}>{q}</span>
                       {dsaDifficulty[i] && (
                         <span
-                          className={[
-                            "text-xs font-semibold px-2 py-0.5 rounded-full uppercase tracking-wide",
-                            dsaDifficulty[i] === "easy" &&
-                              "bg-green-500/15 text-green-700 dark:text-green-400",
-                            dsaDifficulty[i] === "medium" &&
-                              "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-                            dsaDifficulty[i] === "hard" &&
-                              "bg-red-500/15 text-red-700 dark:text-red-400",
-                          ]
-                            .filter(Boolean)
-                            .join(" ")}
+                          className={cn(
+                            "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
+                            dsaDifficulty[i] === "easy" && "bg-green-500/15 text-green-700 dark:text-green-400",
+                            dsaDifficulty[i] === "medium" && "bg-amber-500/15 text-amber-700 dark:text-amber-400",
+                            dsaDifficulty[i] === "hard" && "bg-red-500/15 text-red-700 dark:text-red-400",
+                          )}
                         >
                           {dsaDifficulty[i]}
                         </span>
                       )}
-                      <span className="font-medium text-foreground">{q}</span>
-                    </div>
-                  </Link>
-                ) : isSQL ? (
-                  <Link
-                    to={`/interview-prep/${company}/sql/practice/${i}`}
-                    className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg -m-1 p-1"
-                  >
-                    <span className="font-medium text-foreground">{q}</span>
-                  </Link>
+                      <ArrowRight className="hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary sm:block" />
+                    </Link>
+                  </div>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
-                    {dsaDifficulty[i] && (
-                      <span
-                        className={[
-                          "text-xs font-semibold px-2 py-0.5 rounded-full uppercase tracking-wide",
-                          dsaDifficulty[i] === "easy" &&
-                            "bg-green-500/15 text-green-700 dark:text-green-400",
-                          dsaDifficulty[i] === "medium" &&
-                            "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-                          dsaDifficulty[i] === "hard" &&
-                            "bg-red-500/15 text-red-700 dark:text-red-400",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                      >
-                        {dsaDifficulty[i]}
-                      </span>
-                    )}
+                  <div className="flex items-start gap-3 mb-3">
+                    <SolvedToggle done={done} label={q} onToggle={() => toggle(questionKey(type ?? "", q))} />
                     <span className="font-medium text-foreground">{q}</span>
                   </div>
                 )}
@@ -473,13 +423,10 @@ export default function InterviewPrepQuestions() {
                       </div>
                     )}
                   </>
-                ) : !isDSA && !isSQL ? (
-                  <span className="text-muted-foreground text-sm">
-                    (Practice coming soon)
-                  </span>
                 ) : null}
               </li>
-            ))}
+              );
+            })}
           </ul>
 
           {isHR && (
