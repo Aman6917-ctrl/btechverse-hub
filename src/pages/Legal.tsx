@@ -21,7 +21,9 @@ const docs: Record<"privacy" | "terms" | "refunds", Doc> = {
           "Study rooms: room details, your display name and the chat messages you send. Other people in the room can see them.",
           "Mentor booking: the name, year, phone number, email and reason you enter. They are sent to the Btechverse team and the mentor you chose.",
           "AI Study Buddy: the messages you type, sent to an AI provider to generate the answer. Do not include private or sensitive information.",
-          "Code practice: the JavaScript, TypeScript and Python you write runs in your browser and is not sent to us. Python itself is downloaded from jsDelivr the first time you run it. C, C++ and Java code, with its input, is sent to Wandbox (wandbox.org) to compile and run.",
+          "Code practice: the JavaScript, TypeScript and Python you write runs in your browser and is not sent to us. Python itself is downloaded from jsDelivr the first time you run it. C, C++ and Java code, with its input, is sent to Wandbox (wandbox.org) to compile and run. If you switch AI Mentor on, your code, run results and questions are sent to our server and an AI provider (Google Gemini or Anthropic) to write hints and read them aloud. On a free AI plan the provider may use them to improve its products. Speaking a question uses your browser's speech service.",
+          "Daily Challenge, readiness score and planner: your answers, streak and study hours are kept in your browser.",
+          "Resume Analyzer: if you upload a resume, the PDF is sent through our server to Google Gemini to write suggestions. We do not store it. On a free AI plan Google may use it to improve its products.",
           "Paid plans: if you press “I'm interested”, your account email is sent to the Btechverse team. If you buy a plan, we keep your account email, the plan, the amount and the order and payment IDs. Card, UPI and bank details are entered with Razorpay and we never see them.",
           "Usage analytics: only if you allow it, which pages and features are used.",
         ],
@@ -29,7 +31,7 @@ const docs: Record<"privacy" | "terms" | "refunds", Doc> = {
       {
         heading: "Services that process data for us",
         body: [
-          "Google Firebase (sign in, database, analytics), Netlify (website), Render (server), Amazon Web Services (files), Anthropic or OpenRouter (AI answers), Razorpay (payments), Wandbox (running C, C++ and Java), Resend (email) and Twilio (WhatsApp booking messages). Fonts load from Google Fonts.",
+          "Google Firebase (sign in, database, analytics), Netlify (website), Render (server), Amazon Web Services (files), Anthropic, Google Gemini or OpenRouter (AI answers), Razorpay (payments), Wandbox (running C, C++ and Java), Resend (email) and Twilio (WhatsApp booking messages). Fonts load from Google Fonts.",
           "Video calls connect participants to each other, directly or through a relay server, so participants may be able to see each other's IP address.",
         ],
       },

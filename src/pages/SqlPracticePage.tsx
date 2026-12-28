@@ -11,6 +11,10 @@ import { sql } from "@codemirror/lang-sql";
 import { INTERVIEW_COMPANIES } from "@/data/companies";
 import { getSqlQuestion, getSqlQuestionsList } from "@/data/sqlQuestions";
 import { Button } from "@/components/ui/button";
+import { PrepPaywall } from "@/components/practice/PrepPaywall";
+import { MentorPanel } from "@/components/practice/MentorPanel";
+import { usePlanAccess } from "@/lib/use-plan-access";
+import { isFreeQuestion } from "@/lib/prep-access";
 
 function scrollToTop() {
   window.scrollTo(0, 0);
@@ -28,6 +32,7 @@ export default function SqlPracticePage() {
   const [isRunning, setIsRunning] = useState(false);
   const [sqlJs, setSqlJs] = useState<{ Database: new () => { run: (s: string) => void; exec: (s: string) => { columns: string[]; values: unknown[][] }[]; close: () => void } } | null>(null);
   const outputRef = useRef<HTMLDivElement>(null);
+  const { hasAccess, checking } = usePlanAccess();
 
   useLayoutEffect(() => scrollToTop(), [company, questionIndex]);
 
@@ -115,8 +120,11 @@ export default function SqlPracticePage() {
             Back to {companyName} SQL Questions
           </Link>
 
-          <QuestionNav base={`/interview-prep/${company}/sql`} index={index} total={getSqlQuestionsList().length} progressKey={questionKey("sql", getSqlQuestionsList()[index])} />
+          <QuestionNav base={`/interview-prep/${company}/sql`} index={index} total={getSqlQuestionsList().length} progressKey={questionKey("sql", getSqlQuestionsList()[index])} locked={!isFreeQuestion(index) && !hasAccess} />
 
+          {!isFreeQuestion(index) && !hasAccess ? (
+            <PrepPaywall checking={checking} backTo={`/interview-prep/${company}/sql`} />
+          ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-6 lg:gap-8 min-h-[calc(100vh-14rem)]">
             <section className="flex flex-col min-h-0">
               <div className="rounded-2xl border border-border bg-card p-5 md:p-6 shadow-sm space-y-4">
@@ -148,7 +156,7 @@ export default function SqlPracticePage() {
             </section>
 
             <section className="flex flex-col flex-1 min-h-0">
-              <div className="rounded-2xl border border-border bg-card overflow-hidden flex-1 min-h-0 grid grid-rows-[auto_1fr_auto]">
+              <div className="rounded-2xl border border-border bg-card overflow-hidden flex-1 min-h-0 grid grid-rows-[auto_1fr_auto_auto]">
                 <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-muted/40">
                   <span className="text-sm font-medium text-foreground">SQL Editor</span>
                   <Button size="sm" className="gap-1.5" onClick={runQuery} disabled={isRunning || !sqlJs}>
@@ -167,6 +175,15 @@ export default function SqlPracticePage() {
                     className="text-sm h-full [&_.cm-editor]:h-full [&_.cm-scroller]:min-h-[200px]"
                   />
                 </div>
+                <MentorPanel
+                  key={question.title}
+                  question={question.title}
+                  problem={`${question.problem}\nSchema and data: ${question.schemaAndSeed}`}
+                  language="sql"
+                  code={code}
+                  starter={DEFAULT_SQL}
+                  result={error ? `Error: ${error}` : result ? `Rows: ${JSON.stringify([result.columns, ...result.rows.slice(0, 15)])}` : undefined}
+                />
                 <div ref={outputRef} className="p-3 bg-muted/20 border-t border-border min-h-0 overflow-auto">
                   <h3 className="text-xs font-semibold text-foreground mb-2">Output</h3>
                   {!sqlJs && <p className="text-xs text-muted-foreground">Loading SQL engine…</p>}
@@ -228,6 +245,7 @@ export default function SqlPracticePage() {
               </div>
             </section>
           </div>
+          )}
         </div>
       </main>
       <Footer />

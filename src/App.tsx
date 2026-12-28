@@ -19,6 +19,12 @@ const BranchMaterials = lazy(() => import("./pages/BranchMaterials"));
 const Mentors = lazy(() => import("./pages/Mentors"));
 const NoteViewPage = lazy(() => import("./pages/NoteViewPage"));
 const InterviewPrep = lazy(() => import("./pages/InterviewPrep"));
+const DsaSheet = lazy(() => import("./pages/DsaSheet"));
+const DailyChallenge = lazy(() => import("./pages/DailyChallenge"));
+const Readiness = lazy(() => import("./pages/Readiness"));
+const CompanyPrep = lazy(() => import("./pages/CompanyPrep"));
+const Planner = lazy(() => import("./pages/Planner"));
+const ResumeAnalyzer = lazy(() => import("./pages/ResumeAnalyzer"));
 const InterviewPrepQuestions = lazy(() => import("./pages/InterviewPrepQuestions"));
 const DsaPracticePage = lazy(() => import("./pages/DsaPracticePage"));
 const SqlPracticePage = lazy(() => import("./pages/SqlPracticePage"));
@@ -90,6 +96,13 @@ const App = () => {
             <Route path="/interview-prep/:company/dsa/practice/:questionIndex" element={<ProtectedRoute><DsaPracticePage /></ProtectedRoute>} />
             <Route path="/interview-prep/:company/sql/practice/:questionIndex" element={<ProtectedRoute><SqlPracticePage /></ProtectedRoute>} />
             <Route path="/interview-prep/:company/:type" element={<ProtectedRoute><InterviewPrepQuestions /></ProtectedRoute>} />
+            <Route path="/dsa-sheet" element={<ProtectedRoute><DsaSheet /></ProtectedRoute>} />
+            <Route path="/dsa-sheet/practice/:questionIndex" element={<ProtectedRoute><DsaPracticePage /></ProtectedRoute>} />
+            <Route path="/daily" element={<ProtectedRoute><DailyChallenge /></ProtectedRoute>} />
+            <Route path="/readiness" element={<ProtectedRoute><Readiness /></ProtectedRoute>} />
+            <Route path="/company-prep" element={<ProtectedRoute><CompanyPrep /></ProtectedRoute>} />
+            <Route path="/planner" element={<ProtectedRoute><Planner /></ProtectedRoute>} />
+            <Route path="/resume" element={<ProtectedRoute><ResumeAnalyzer /></ProtectedRoute>} />
             <Route path="/upload" element={<ProtectedRoute><UploadPage /></ProtectedRoute>} />
             <Route path="/notes" element={<PublicSubjects />} />
             <Route path="/notes/:subject" element={<PublicSubjects />} />

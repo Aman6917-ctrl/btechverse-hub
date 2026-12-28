@@ -10,8 +10,11 @@ import { Resend } from "resend";
 import { normalizeFromEmail } from "./email-from.mjs";
 
 export const PAID_PLANS = {
-  starter: { name: "Starter", amount: 19900, validDays: 30 },
-  interview: { name: "Interview Ready", amount: 59900, validDays: 45 },
+  plus: { name: "Plus", amount: 29900, validDays: 30 },
+  pro: { name: "Pro", amount: 69900, validDays: 45, session: true, pro: true },
+  // No longer sold. Kept so students who bought them keep what they paid for.
+  starter: { name: "Starter", amount: 19900, validDays: 30, session: true, retired: true },
+  interview: { name: "Interview Ready", amount: 59900, validDays: 45, session: true, pro: true, retired: true },
 };
 
 const fail = (statusCode, error) => ({ statusCode, body: { error } });
@@ -118,7 +121,7 @@ async function sendPurchaseEmails(env, purchase) {
       to: purchase.email,
       replyTo: admin || undefined,
       subject: `Your Btechverse ${purchase.planName} plan`,
-      text: `We received your payment of ${price} for ${purchase.planName}, valid for ${purchase.validDays} days.\nWe will email you to schedule your session.\n\n${ids}`,
+      text: `We received your payment of ${price} for ${purchase.planName}, valid for ${purchase.validDays} days.\nFull interview prep is now open on your account.${PAID_PLANS[purchase.plan]?.session ? " We will email you to schedule your session." : ""}\n\n${ids}`,
     },
   ].filter(Boolean);
   for (const mail of mails) {
@@ -194,7 +197,8 @@ export function createPayments({ env = process.env, request = fetch, save, find,
      */
     async claimSession(user, mentorName) {
       if (!enabled()) return async () => {};
-      for (const { orderId } of await activePurchases(user.uid)) {
+      for (const { orderId, plan } of await activePurchases(user.uid)) {
+        if (!PAID_PLANS[plan]?.session) continue;
         const data = { orderId, uid: user.uid, mentorName: String(mentorName).slice(0, 200), usedAt: new Date().toISOString() };
         if (await use(orderId, data)) return () => undo(orderId);
       }
@@ -203,19 +207,34 @@ export function createPayments({ env = process.env, request = fetch, save, find,
 
     config: () => ({ statusCode: 200, body: { enabled: enabled(), testMode: !!env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") } }),
 
-    /** Plans this student has paid for, still valid and not yet used for a session. */
+    /** Paid features are open to anyone with a plan still in its validity, even after the session is booked. */
+    async hasPlan(user) {
+      return !enabled() || (await activePurchases(user.uid)).length > 0;
+    },
+
+    /** Pro tools: a Pro plan, or the old Interview Ready plan. */
+    async hasPro(user) {
+      return !enabled() || (await activePurchases(user.uid)).some((p) => PAID_PLANS[p.plan]?.pro);
+    },
+
+    /** Plans still valid; sessionAvailable says whether the plan's mentor session is unused. */
     async mine(user) {
       if (!env.FIREBASE_SERVICE_ACCOUNT) return { statusCode: 200, body: { plans: [] } };
       const active = await activePurchases(user.uid);
       const used = new Set(active.length ? await usedOrders(user.uid) : []);
-      const plans = active.filter((p) => !used.has(p.orderId)).map((p) => ({ plan: p.plan, validTill: p.validTill }));
+      // sessionAvailable is left out for a plan that never had a session.
+      const plans = active.map((p) => ({
+        plan: p.plan,
+        validTill: p.validTill,
+        sessionAvailable: PAID_PLANS[p.plan]?.session ? !used.has(p.orderId) : undefined,
+      }));
       return { statusCode: 200, body: { plans } };
     },
 
     async order(raw, user) {
       if (!enabled()) return off;
       const planId = parse(raw)?.plan;
-      if (!Object.hasOwn(PAID_PLANS, planId)) return fail(400, "Unknown plan.");
+      if (!Object.hasOwn(PAID_PLANS, planId) || PAID_PLANS[planId].retired) return fail(400, "Unknown plan.");
       const order = await razorpay("orders", {
         amount: PAID_PLANS[planId].amount,
         currency: "INR",

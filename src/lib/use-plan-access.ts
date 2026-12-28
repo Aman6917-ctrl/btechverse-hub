@@ -7,13 +7,13 @@ import { apiFetch } from "@/lib/api-fetch";
 export const PLANS_CHANGED = "bv-plans-changed";
 
 /**
- * Whether mentor sessions are paid right now, and whether this student has an unused plan.
- * Only decides what the buttons say; the server enforces the rule.
+ * Whether plans are on sale right now and what this student's plans open:
+ * hasPlan = an unused mentor session, hasAccess = interview prep (any plan still valid).
  */
 export function usePlanAccess() {
   const { user } = useAuth();
-  const [paidOnly, setPaidOnly] = useState(false);
-  const [hasPlan, setHasPlan] = useState(false);
+  const [paidOnly, setPaidOnly] = useState<boolean | null>(null);
+  const [plans, setPlans] = useState<{ plan?: string; sessionAvailable?: boolean }[] | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -26,22 +26,22 @@ export function usePlanAccess() {
     fetch(`${getApiBase()}/api/payments/config`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => setPaidOnly(!!data?.enabled))
-      .catch(() => {
-        /* the server still refuses a booking without a plan */
-      });
+      // The server still refuses bookings and AI feedback without a plan.
+      .catch(() => setPaidOnly(false));
   }, []);
 
   useEffect(() => {
-    setHasPlan(false);
-    if (!user || !paidOnly) return;
+    setPlans(null);
+    if (!paidOnly) return;
+    if (!user) return setPlans([]);
     let cancelled = false;
     apiFetch("/api/payments/mine")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!cancelled) setHasPlan(!!data?.plans?.length);
+        if (!cancelled) setPlans(data?.plans ?? []);
       })
       .catch(() => {
-        /* stays locked */
+        if (!cancelled) setPlans([]); // stays locked
       });
     return () => {
       cancelled = true;
@@ -49,5 +49,13 @@ export function usePlanAccess() {
   }, [user, paidOnly, version]);
 
   const refresh = useCallback(() => window.dispatchEvent(new Event(PLANS_CHANGED)), []);
-  return { paidOnly, hasPlan, refresh };
+  return {
+    paidOnly: !!paidOnly,
+    hasPlan: !!plans?.some((p) => p.sessionAvailable === true),
+    hasAccess: paidOnly === false || !!plans?.length,
+    // Pro tools. "interview" is the retired plan that Pro replaced.
+    isPro: paidOnly === false || !!plans?.some((p) => p.plan === "pro" || p.plan === "interview"),
+    checking: paidOnly === null || (paidOnly && plans === null),
+    refresh,
+  };
 }

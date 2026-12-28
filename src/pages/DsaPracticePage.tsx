@@ -8,6 +8,11 @@ import { ArrowLeft } from "lucide-react";
 import { INTERVIEW_COMPANIES } from "@/data/companies";
 import { getCompanyDsaQuestions } from "@/data/companyDsaQuestions";
 import { getQuestionDescription } from "@/data/dsaQuestionDescriptions";
+import { PrepPaywall } from "@/components/practice/PrepPaywall";
+import { usePlanAccess } from "@/lib/use-plan-access";
+import { isFreeQuestion } from "@/lib/prep-access";
+import { SHEET_PROBLEMS } from "@/data/dsaSheet";
+import { sampleInput } from "@/lib/sample-input";
 import { cn } from "@/lib/utils";
 
 const DsaCodeEditor = lazy(() =>
@@ -23,30 +28,35 @@ function scrollToTop() {
 export default function DsaPracticePage() {
   const { company, questionIndex } = useParams<{ company: string; questionIndex: string }>();
 
+  const { hasAccess, checking } = usePlanAccess();
+
   useLayoutEffect(() => {
     scrollToTop();
   }, [company, questionIndex]);
 
+  // Without a company in the address, this is the DSA sheet.
   const companyName = INTERVIEW_COMPANIES.find((c) => c.id === company)?.name ?? company;
-  const dsaSet = getCompanyDsaQuestions(company);
-  const questions = [...dsaSet.easy, ...dsaSet.medium, ...dsaSet.hard];
-  const difficulties: ("easy" | "medium" | "hard")[] = [
-    ...dsaSet.easy.map(() => "easy" as const),
-    ...dsaSet.medium.map(() => "medium" as const),
-    ...dsaSet.hard.map(() => "hard" as const),
-  ];
+  const base = company ? `/interview-prep/${company}/dsa` : "/dsa-sheet";
+  const listName = company ? `${companyName} DSA Questions` : "DSA Sheet";
+  const dsaSet = company ? getCompanyDsaQuestions(company) : null;
+  const questions = dsaSet ? [...dsaSet.easy, ...dsaSet.medium, ...dsaSet.hard] : SHEET_PROBLEMS.map((p) => p.name);
+  const difficulties: ("easy" | "medium" | "hard")[] = dsaSet
+    ? [...dsaSet.easy.map(() => "easy" as const), ...dsaSet.medium.map(() => "medium" as const), ...dsaSet.hard.map(() => "hard" as const)]
+    : SHEET_PROBLEMS.map((p) => p.level);
 
   const index = Math.max(0, parseInt(questionIndex ?? "0", 10) || 0);
-  const safeIndex = Math.min(index, questions.length - 1);
+  const safeIndex = Math.max(0, Math.min(index, questions.length - 1));
   const question = questions[safeIndex] ?? "";
   const difficulty = difficulties[safeIndex];
   const description = getQuestionDescription(question);
+  const free = company ? isFreeQuestion(safeIndex) : !!SHEET_PROBLEMS[safeIndex]?.free;
+  const locked = !free && !hasAccess;
 
   const difficultyLabel =
     difficulty === "easy" ? "Easy" : difficulty === "medium" ? "Medium" : "Hard";
   const difficultyClass =
     difficulty === "easy"
-      ? "bg-green-500/15 text-green-700 dark:text-green-400"
+      ? "bg-green-500/15 text-green-800 dark:text-green-400"
       : difficulty === "medium"
         ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
         : "bg-red-500/15 text-red-700 dark:text-red-400";
@@ -59,15 +69,18 @@ export default function DsaPracticePage() {
         <div className="absolute inset-0 bg-dots opacity-40" />
         <div className="container relative h-full">
           <Link
-            to={`/interview-prep/${company}/dsa`}
+            to={base}
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to {companyName} DSA Questions
+            Back to {listName}
           </Link>
 
-          <QuestionNav base={`/interview-prep/${company}/dsa`} index={safeIndex} total={questions.length} progressKey={questionKey("dsa", question)} />
+          <QuestionNav base={base} index={safeIndex} total={questions.length} progressKey={questionKey("dsa", question)} locked={locked} />
 
+          {locked ? (
+            <PrepPaywall checking={checking} backTo={base} />
+          ) : (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
             {/* Left: Question + static description */}
             <section className="flex flex-col min-h-0">
@@ -124,7 +137,7 @@ export default function DsaPracticePage() {
             </section>
 
             {/* Right: Code editor — fill available height */}
-            <section className="flex min-h-0 flex-col lg:sticky lg:top-20 lg:h-[max(34rem,calc(100vh-13rem))]">
+            <section className="flex min-h-0 flex-col lg:sticky lg:top-20 lg:h-[max(42rem,calc(100vh-7rem))]">
               <Suspense
                 fallback={
                   <div className="flex items-center justify-center flex-1 min-h-[400px] rounded-2xl border border-border bg-card text-muted-foreground text-sm">
@@ -133,10 +146,16 @@ export default function DsaPracticePage() {
                 }
               >
                 {/* Keyed so each question gets its own code and output. */}
-                <DsaCodeEditor key={question} question={question} className="min-h-0 flex-1 border border-border shadow-sm" />
+                <DsaCodeEditor
+                  key={question}
+                  question={question}
+                  sample={description && sampleInput(description.examples)}
+                  problem={description && `${description.problem}\nConstraints: ${description.constraints}\nExamples: ${description.examples}`}
+                  className="min-h-0 flex-1 border border-border shadow-sm" />
               </Suspense>
             </section>
           </div>
+          )}
         </div>
       </main>
 

@@ -30,6 +30,9 @@ loadEnv();
 const PORT = Number(process.env.PORT) || Number(process.env.CHAT_API_PORT) || 3001;
 const { getPresignedUrl, getUploadPresignedUrl } = await import("./presign.mjs");
 const { handleChat } = await import("./chat.mjs");
+const { handleHrFeedback } = await import("./hr-feedback.mjs");
+const { handleMentor, handleVoice, MENTOR_FREE } = await import("./ai-mentor.mjs");
+const { handleResume } = await import("./resume.mjs");
 const { handleBookSession } = await import("./book-session.mjs");
 const { handleInterest } = await import("./interest.mjs");
 const { createPayments } = await import("./payments.mjs");
@@ -71,12 +74,12 @@ function send(res, statusCode, body) {
   res.end(typeof body === "string" ? body : JSON.stringify(body));
 }
 
-async function readBody(req) {
+async function readBody(req, limit = MAX_BODY_BYTES) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw Object.assign(new Error("Request is too large."), { status: 413 });
+    if (size > limit) throw Object.assign(new Error("Request is too large."), { status: 413 });
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString("utf8") || "{}";
@@ -139,6 +142,39 @@ async function route(req, res, url) {
     return send(res, out.statusCode, out.body);
   }
 
+  if (is("POST", "/api/hr-feedback")) {
+    const user = await requireUser(req, res, "hr-feedback", 10);
+    if (!user) return;
+    if (!(await payments.hasPlan(user))) return send(res, 402, { error: "AI feedback needs a paid plan. Pick one in the Plans section." });
+    const out = await handleHrFeedback(await readBody(req));
+    return send(res, out.statusCode, out.body);
+  }
+
+  if (is("POST", "/api/mentor")) {
+    const user = await requireUser(req, res, "mentor", 10);
+    if (!user) return;
+    if (!MENTOR_FREE && !(await payments.hasPlan(user))) return send(res, 402, { error: "AI Mentor needs a paid plan. Pick one in the Plans section." });
+    const out = await handleMentor(await readBody(req), user.uid);
+    return send(res, out.statusCode, out.body);
+  }
+
+  if (is("POST", "/api/mentor-voice")) {
+    const user = await requireUser(req, res, "mentor-voice", 10);
+    if (!user) return;
+    if (!MENTOR_FREE && !(await payments.hasPlan(user))) return send(res, 402, { error: "AI Mentor needs a paid plan. Pick one in the Plans section." });
+    const out = await handleVoice(user.uid);
+    return send(res, out.statusCode, out.body);
+  }
+
+  if (is("POST", "/api/resume")) {
+    const user = await requireUser(req, res, "resume", 3);
+    if (!user) return;
+    if (!(await payments.hasPro(user))) return send(res, 402, { error: "Resume Analyzer is part of the Pro plan." });
+    // Base64 of a 2 MB PDF is about 2.8 MB.
+    const out = await handleResume(await readBody(req, 3_000_000), user.uid);
+    return send(res, out.statusCode, out.body);
+  }
+
   if (is("POST", "/api/run-code")) {
     if (!codeRunnerAllowed(req)) {
       return send(res, 503, {
@@ -161,7 +197,7 @@ async function route(req, res, url) {
       /* handleBookSession rejects it */
     }
     const release = await payments.claimSession(user, mentorName);
-    if (!release) return send(res, 402, { error: "Mentor sessions need a paid plan. Pick one in the Plans section." });
+    if (!release) return send(res, 402, { error: "Mentor sessions come with the Pro plan. See the Plans section." });
     const out = await handleBookSession(body);
     if (out.statusCode !== 200) await release().catch((err) => console.error("[book-session] release failed:", err.message));
     return send(res, out.statusCode, out.body);

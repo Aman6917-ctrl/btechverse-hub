@@ -1,3 +1,4 @@
+import { SHEET_STATEMENTS } from "@/data/sheetStatements";
 /**
  * Static problem descriptions (Problem, Constraints, Examples, Approach) for DSA questions.
  * Key = exact or normalized question text. No AI — content shows as-is when page opens.
@@ -320,11 +321,103 @@ const DESCRIPTIONS: Record<string, QuestionDescription> = {
     approach:
       "• Build graph and detect cycle (DFS with three states or Kahn’s in-degree). If cycle exists, return false. O(V+E).",
   },
+  "Roman to Integer": {
+    problem: "A Roman numeral uses I=1, V=5, X=10, L=50, C=100, D=500 and M=1000. A smaller symbol placed before a larger one is subtracted from it. Convert the given Roman numeral s to an integer.",
+    constraints: "• 1 ≤ s.length ≤ 15\n• s is a valid numeral from 1 to 3999",
+    examples: "Example 1:\nInput: s = \"XIV\"\nOutput: 14\n\nExample 2:\nInput: s = \"MCMXC\"\nOutput: 1990",
+    approach: "• Walk the string and look at the next symbol.\n• Subtract the current value if the next one is larger, else add it. O(n) time, O(1) space.",
+  },
+  "Contains Duplicate": {
+    problem: "Given an integer array nums, return true if any value appears at least twice, otherwise false.",
+    constraints: "• 1 ≤ nums.length ≤ 10^5",
+    examples: "Example 1:\nInput: nums = [1,2,3,1]\nOutput: true\n\nExample 2:\nInput: nums = [1,2,3,4]\nOutput: false",
+    approach: "• Keep a set of values already seen.\n• If a value is already in the set, return true. O(n) time, O(n) space.",
+  },
+  "Remove duplicates from sorted array": {
+    problem: "Given a sorted array nums, remove duplicates in place so each value appears once, keeping the order. Return k, the number of unique values, with those values in the first k positions.",
+    constraints: "• 1 ≤ nums.length ≤ 3 × 10^4\n• nums is sorted in non-decreasing order",
+    examples: "Example 1:\nInput: nums = [1,1,2]\nOutput: k = 2, nums starts [1,2]\n\nExample 2:\nInput: nums = [0,0,1,1,1,2]\nOutput: k = 3, nums starts [0,1,2]",
+    approach: "• Keep a write position and a read position.\n• Write a value only when it differs from the last one written. O(n) time, O(1) space.",
+  },
+  "Add Two Numbers (linked lists)": {
+    problem: "Two non-empty linked lists store two non-negative integers, one digit per node, with the lowest digit first. Return their sum as a linked list in the same form.",
+    constraints: "• 1 to 100 nodes in each list\n• Each digit is 0 to 9",
+    examples: "Example 1:\nInput: l1 = [2,4,3], l2 = [5,6,4]\nOutput: [7,0,8]  (342 + 465 = 807)\n\nExample 2:\nInput: l1 = [9,9], l2 = [1]\nOutput: [0,0,1]",
+    approach: "• Walk both lists together with a carry.\n• Continue while either list or the carry remains. O(n) time.",
+  },
+  "Median of Two Sorted Arrays": {
+    problem: "Given two sorted arrays a and b, return the median of all their elements together. Aim for logarithmic time.",
+    constraints: "• 0 ≤ a.length, b.length ≤ 1000\n• a.length + b.length ≥ 1",
+    examples: "Example 1:\nInput: a = [1,3], b = [2]\nOutput: 2.0\n\nExample 2:\nInput: a = [1,2], b = [3,4]\nOutput: 2.5",
+    approach: "• Binary search a cut in the smaller array.\n• Choose the matching cut in the other so the left half has half the elements, and check the border values. O(log(min(m, n))).",
+  },
+  "Merge Sorted Array": {
+    problem: "nums1 has m sorted values followed by n empty slots, and nums2 has n sorted values. Merge nums2 into nums1 in place so nums1 is sorted.",
+    constraints: "• nums1.length = m + n\n• 0 ≤ m, n ≤ 200",
+    examples: "Example 1:\nInput: nums1 = [1,2,3,0,0,0], m = 3, nums2 = [2,5,6], n = 3\nOutput: [1,2,2,3,5,6]",
+    approach: "• Fill from the back with the larger of the two current values.\n• No extra array is needed. O(m + n).",
+  },
+  "Valid Palindrome": {
+    problem: "Given a string s, ignore everything except letters and digits and ignore case. Return true if what remains reads the same both ways.",
+    constraints: "• 1 ≤ s.length ≤ 2 × 10^5",
+    examples: "Example 1:\nInput: s = \"A man, a plan, a canal: Panama\"\nOutput: true\n\nExample 2:\nInput: s = \"race a car\"\nOutput: false",
+    approach: "• Use two pointers from both ends.\n• Skip other characters and compare in lower case. O(n) time, O(1) space.",
+  },
+  "Kth Largest Element in an Array": {
+    problem: "Given an integer array nums and an integer k, return the k-th largest element in sorted order (duplicates count separately).",
+    constraints: "• 1 ≤ k ≤ nums.length ≤ 10^5",
+    examples: "Example 1:\nInput: nums = [3,2,1,5,6,4], k = 2\nOutput: 5\n\nExample 2:\nInput: nums = [3,2,3,1,2,4,5,5,6], k = 4\nOutput: 4",
+    approach: "• Keep a min-heap of the k largest values seen.\n• Its top is the answer. O(n log k). Quickselect is O(n) on average.",
+  },
+  "Binary Tree Vertical Order Traversal": {
+    problem: "Return the values of a binary tree column by column, from the leftmost column to the rightmost. Within a column list nodes from top to bottom, and left before right on the same level.",
+    constraints: "• 0 to 100 nodes",
+    examples: "Example 1:\nInput: root = [3,9,20,null,null,15,7]\nOutput: [[9],[3,15],[20],[7]]",
+    approach: "• Do a level-order traversal, tracking each node's column (left is -1, right is +1).\n• Group by column and output in column order. O(n).",
+  },
+  "Reverse linked list": {
+    problem: "Given the head of a singly linked list, reverse it and return the new head.",
+    constraints: "• 0 to 5000 nodes",
+    examples: "Example 1:\nInput: head = [1,2,3,4,5]\nOutput: [5,4,3,2,1]\n\nExample 2:\nInput: head = []\nOutput: []",
+    approach: "• Walk the list and point each node back to the previous one.\n• Save the next node before changing the link. O(n) time, O(1) space.",
+  },
+  "Longest Palindromic Substring": {
+    problem: "Given a string s, return the longest substring of s that is a palindrome.",
+    constraints: "• 1 ≤ s.length ≤ 1000",
+    examples: "Example 1:\nInput: s = \"cbbd\"\nOutput: \"bb\"\n\nExample 2:\nInput: s = \"babad\"\nOutput: \"bab\" or \"aba\"",
+    approach: "• Expand around every centre, both odd and even length.\n• Keep the longest one found. O(n²) time, O(1) space.",
+  },
+  "Longest Increasing Subsequence": {
+    problem: "Given an integer array nums, return the length of the longest strictly increasing subsequence.",
+    constraints: "• 1 ≤ nums.length ≤ 2500",
+    examples: "Example 1:\nInput: nums = [10,9,2,5,3,7,101,18]\nOutput: 4  (2,3,7,101)\n\nExample 2:\nInput: nums = [7,7,7]\nOutput: 1",
+    approach: "• Start with dp[i] = best length ending at i: O(n²).\n• Faster: keep the smallest tail for each length and binary search: O(n log n).",
+  },
+  "Word Search II (Trie + DFS)": {
+    problem: "Given a grid of letters and a list of words, return every word that can be spelled by moving up, down, left or right. A cell cannot be reused within one word.",
+    constraints: "• Grid up to 12 × 12\n• Up to 3 × 10^4 words",
+    examples: "Example 1:\nInput: board = [[\"o\",\"a\"],[\"t\",\"h\"]], words = [\"oath\",\"hat\",\"tea\"]\nOutput: [\"oath\",\"hat\"]",
+    approach: "• Put all words in a trie.\n• DFS from every cell, following trie children and marking visited cells. Remove a word once found.",
+  },
+  "Best Time to Buy and Sell Stock": {
+    problem: "prices[i] is a stock's price on day i. Buy once and sell on a later day. Return the largest profit possible, or 0 if none.",
+    constraints: "• 1 ≤ prices.length ≤ 10^5",
+    examples: "Example 1:\nInput: prices = [7,1,5,3,6,4]\nOutput: 5  (buy at 1, sell at 6)\n\nExample 2:\nInput: prices = [7,6,4,3,1]\nOutput: 0",
+    approach: "• Track the lowest price so far.\n• At each day, compare price minus that low with the best profit. O(n).",
+  },
+  "Design Min Stack": {
+    problem: "Design a stack that supports push, pop, top and getMin, each in constant time.",
+    constraints: "• getMin, top and pop are called on a non-empty stack",
+    examples: "Example 1:\nInput: push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()\nOutput: -3, 0, -2",
+    approach: "• Store with every value the minimum at that depth.\n• getMin reads it from the top entry.",
+  },
 };
 
 /** Find static description for a question (exact or normalized match) */
 export function getQuestionDescription(questionText: string): QuestionDescription | null {
   const trimmed = questionText.trim();
+  // Exact sheet statements first: the loose matching below would pick a similar title.
+  if (SHEET_STATEMENTS[trimmed]) return SHEET_STATEMENTS[trimmed];
   if (DESCRIPTIONS[trimmed]) return DESCRIPTIONS[trimmed];
   const n = norm(trimmed);
   if (DESCRIPTIONS[n]) return DESCRIPTIONS[n];

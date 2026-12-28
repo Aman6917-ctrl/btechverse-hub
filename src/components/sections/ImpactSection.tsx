@@ -33,7 +33,7 @@ export function ImpactSection() {
 
       <div className="container relative">
         <Reveal>
-          <span className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em]">
+          <span className="flex items-center gap-2 text-xs font-semibold">
             <span className="h-2 w-2 bg-accent-foreground" />
             By the numbers
           </span>
@@ -56,7 +56,7 @@ export function ImpactSection() {
                 <dd className="font-display text-[2.6rem] font-semibold leading-none tracking-[-0.05em] sm:text-6xl xl:text-[4.4rem]">
                   <CountUp to={s.to} suffix={s.suffix} />
                 </dd>
-                <dt className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-accent-foreground/70">{s.label}</dt>
+                <dt className="mt-4 text-xs font-semibold text-accent-foreground/70">{s.label}</dt>
               </div>
             </Reveal>
           ))}

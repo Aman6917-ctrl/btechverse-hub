@@ -8,15 +8,18 @@ import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
+  { name: "DSA Sheet", href: "/dsa-sheet" },
+  { name: "Services", href: "/#services" },
   { name: "Resources", href: "/#branches" },
   { name: "Interview Prep", href: "/interview-prep" },
   { name: "Mentors", href: "/mentors" },
   { name: "Study Room", href: "/study" },
+  { name: "Pricing", href: "/#pricing" },
   { name: "AI Assistant", href: "/#ai-assistant" },
   { name: "About", href: "/#about" },
 ];
 
-const PAGE_LINKS = new Set(["/mentors", "/interview-prep", "/upload", "/study"]);
+const PAGE_LINKS = new Set(["/mentors", "/interview-prep", "/upload", "/study", "/daily", "/dsa-sheet"]);
 
 /** `overDarkHeader`: the page starts with a dark header block marked `data-dark-hero`. */
 export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean }) {
@@ -122,11 +125,11 @@ export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean })
           </span>
         </Link>
 
-        <div className="hidden items-center gap-0.5 lg:flex" onMouseLeave={() => setHovered(null)}>
+        <div className="hidden items-center gap-0.5 xl:flex" onMouseLeave={() => setHovered(null)}>
           {allLinks.map((l) => renderLink(l, desktopLink, true))}
         </div>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {!loading && user ? (
             <>
               <span
@@ -158,7 +161,7 @@ export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean })
 
         <button
           type="button"
-          className="-mr-2 inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted lg:hidden"
+          className="-mr-2 inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted xl:hidden"
           onClick={() => setIsOpen((v) => !v)}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
@@ -174,7 +177,7 @@ export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean })
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden lg:hidden"
+            className="overflow-hidden xl:hidden"
           >
             <div className="container pb-5 pt-1">
               <div className="flex flex-col">{allLinks.map((l) => renderLink(l, mobileLink))}</div>

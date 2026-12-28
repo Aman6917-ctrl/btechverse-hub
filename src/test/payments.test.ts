@@ -33,9 +33,9 @@ describe("payments", () => {
   });
   it("takes the price from the server, not the browser", async () => {
     const { payments, request } = setup({ id: "order_1", amount: 19900 });
-    await payments.order('{"plan":"starter","amount":100}', user);
+    await payments.order('{"plan":"plus","amount":100}', user);
     const init = (request.mock.calls[0] as unknown as [string, RequestInit])[1];
-    expect(JSON.parse(init.body as string).amount).toBe(19900);
+    expect(JSON.parse(init.body as string).amount).toBe(29900);
   });
   it("rejects a forged signature and another user's order", async () => {
     const { payments, save } = setup();
@@ -78,7 +78,9 @@ describe("payments", () => {
     const release = await payments.claimSession(user, "Mentor");
     expect(release).not.toBeNull();
     expect(await payments.claimSession(user, "Mentor")).toBeNull();
-    expect((await payments.mine(user)).body).toEqual({ plans: [] });
+    expect((await payments.mine(user)).body).toMatchObject({ plans: [{ sessionAvailable: false }] });
+    // The session is used up, but the rest of the plan is not.
+    expect(await payments.hasPlan(user)).toBe(true);
     await release!();
     expect(await payments.claimSession(user, "Mentor")).not.toBeNull();
   });
@@ -86,5 +88,19 @@ describe("payments", () => {
     const find = async () => [];
     expect(await createPayments({ env, find }).claimSession(user, "Mentor")).toBeNull();
     expect(await createPayments({ env: {}, find }).claimSession(user, "Mentor")).not.toBeNull();
+  });
+
+  it("sells only Plus and Pro, and gives a mentor session with Pro only", async () => {
+    const { payments } = setup({ id: "order_1", amount: 29900 });
+    expect((await payments.order('{"plan":"starter"}', user)).statusCode).toBe(400);
+    expect((await payments.order('{"plan":"plus"}', user)).statusCode).toBe(200);
+
+    const env = { PAYMENTS_ENABLED: "true", RAZORPAY_KEY_ID: "k", RAZORPAY_KEY_SECRET: "s", RAZORPAY_WEBHOOK_SECRET: "w", FIREBASE_SERVICE_ACCOUNT: "{}" };
+    const bought = (plan: string) =>
+      createPayments({ env, find: async () => [{ orderId: "o", plan, validDays: 30, paidAt: new Date().toISOString() }], take: async () => true, spent: async () => [] });
+    expect(await bought("plus").claimSession(user, "Mentor")).toBeNull();
+    expect(await bought("plus").hasPlan(user)).toBe(true);
+    expect(await bought("pro").claimSession(user, "Mentor")).not.toBeNull();
+    expect(await bought("starter").claimSession(user, "Mentor")).not.toBeNull();
   });
 });

@@ -31,7 +31,7 @@ export function MentorsSection() {
           <span className="eyebrow">Mentors</span>
           <h2 className="section-title mt-4">Learn from engineers who&apos;ve <span className="font-serif font-normal italic">been there.</span></h2>
           <p className="section-lead">
-            Book 1:1 sessions with engineers from Google, Microsoft, Amazon and more. Career guidance, interview prep and placement advice, direct and actionable.
+            Book 1:1 sessions with engineers from Amazon, Oracle, Adobe and more. Career guidance, interview prep and placement advice, direct and actionable.
           </p>
         </motion.div>
 

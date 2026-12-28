@@ -284,7 +284,7 @@ export default function BranchMaterials() {
         <div className="container relative py-10 md:py-14">
           <Link
             to="/#branches"
-            className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+            className="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             All branches

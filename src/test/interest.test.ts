@@ -13,6 +13,6 @@ describe("plan interest", () => {
   });
   it("does not claim success when email is not configured", async () => {
     vi.stubEnv("RESEND_API_KEY", "");
-    expect((await handleInterest('{"plan":"starter"}', user)).statusCode).toBe(503);
+    expect((await handleInterest('{"plan":"plus"}', user)).statusCode).toBe(503);
   });
 });

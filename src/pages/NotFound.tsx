@@ -10,7 +10,7 @@ const NotFound = () => {
       <div className="bg-grid bg-fade-mask pointer-events-none absolute inset-0 opacity-30" aria-hidden />
 
       <div className="relative text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Error 404</p>
+        <p className="text-xs font-semibold text-muted-foreground">Error 404</p>
         <h1 className="mt-4 font-display text-[7rem] font-semibold leading-none tracking-[-0.06em] sm:text-[11rem]">
           4<span className="font-serif font-normal italic text-accent">0</span>4
         </h1>
