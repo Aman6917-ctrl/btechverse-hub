@@ -4,7 +4,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MessageCircle, Code, Database, ArrowRight, ArrowLeft, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { getCompanyDsaQuestions } from "@/data/companyDsaQuestions";
+import { COMPANY_DSA_QUESTIONS, getCompanyDsaQuestions } from "@/data/companyDsaQuestions";
+import { usePlanAccess } from "@/lib/use-plan-access";
+import { FREE_PER_ROUND } from "@/lib/prep-access";
 import { getSqlQuestionsList } from "@/data/sqlQuestions";
 import { getHrQuestions } from "@/data/hrQuestions";
 import { questionKey, useProgress } from "@/lib/progress";
@@ -22,7 +24,7 @@ const QUESTION_TYPES = [
   {
     id: "dsa" as const,
     title: "Company-wise DSA Questions",
-    description: "Data Structures & Algorithms questions asked in interviews.",
+    description: "Data Structures & Algorithms problems, easy to hard, with a code editor.",
     icon: Code,
     slug: "dsa",
   },
@@ -48,6 +50,8 @@ function questionsFor(company: string, type: "hr" | "dsa" | "sql"): string[] {
   return [...set.easy, ...set.medium, ...set.hard];
 }
 
+const POPULAR: string[] = ["google", "amazon", "microsoft", "tcs", "infosys", "wipro", "accenture", "flipkart"];
+
 const VALID_IDS = new Set(INTERVIEW_COMPANIES.map((c) => c.id));
 
 export default function InterviewPrep() {
@@ -58,6 +62,9 @@ export default function InterviewPrep() {
   const company = VALID_IDS.has(fromUrl as CompanyId) ? (fromUrl as CompanyId) : "";
   const [search, setSearch] = useState("");
   const { solved } = useProgress();
+  const { paidOnly, hasAccess } = usePlanAccess();
+  const solvedOf = (prefix: string) => [...solved].filter((key) => key.startsWith(prefix)).length;
+  const popular = POPULAR.flatMap((id) => INTERVIEW_COMPANIES.filter((c) => c.id === id));
   const matches = INTERVIEW_COMPANIES.filter((c) => c.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   const choose = (id: string) => {
@@ -95,6 +102,30 @@ export default function InterviewPrep() {
             </p>
           </div>
 
+          <dl className="mx-auto mb-6 grid max-w-3xl grid-cols-3 gap-3">
+            {[
+              ["DSA solved", solvedOf("dsa:")],
+              ["SQL solved", solvedOf("sql:")],
+              ["HR practised", solvedOf("hr:")],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-border bg-card p-4 text-center">
+                <dd className="font-display text-2xl font-semibold text-foreground md:text-3xl">{value}</dd>
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+              </div>
+            ))}
+          </dl>
+
+          {paidOnly && !hasAccess && (
+            <div className="mx-auto mb-8 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+              <p className="text-sm text-foreground">
+                The first {FREE_PER_ROUND} questions of every round are free. A plan opens everything.
+              </p>
+              <Button size="sm" asChild>
+                <Link to="/#pricing">See plans from ₹299</Link>
+              </Button>
+            </div>
+          )}
+
           {company ? (
             <>
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -115,7 +146,14 @@ export default function InterviewPrep() {
                             <type.icon className="h-6 w-6 text-primary" />
                           </div>
                           <h3 className="mb-2 text-lg font-bold transition-colors group-hover:text-primary">{type.title}</h3>
-                          <p className="mb-5 flex-grow text-sm text-muted-foreground">{type.description}</p>
+                          <p className="mb-5 flex-grow text-sm text-muted-foreground">
+                            {type.id === "dsa" && !(company in COMPANY_DSA_QUESTIONS)
+                              ? "Common interview problems (no list specific to this company yet), with a code editor."
+                              : type.description}
+                          </p>
+                          {paidOnly && !hasAccess && (
+                            <p className="mb-3 text-xs font-medium text-primary">{FREE_PER_ROUND} free · rest in the paid plan</p>
+                          )}
                           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                             <div className="h-full rounded-full bg-primary" style={{ width: `${list.length ? (done / list.length) * 100 : 0}%` }} />
                           </div>
@@ -148,6 +186,16 @@ export default function InterviewPrep() {
                   className="h-12 rounded-xl bg-card pl-11"
                 />
               </div>
+              {!search && (
+                <div className="mx-auto mb-6 flex max-w-3xl flex-wrap items-center justify-center gap-2">
+                  <span className="text-xs font-medium text-muted-foreground">Popular:</span>
+                  {popular.map((c) => (
+                    <button key={c.id} type="button" onClick={() => choose(c.id)} className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:border-primary">
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
               {matches.length === 0 ? (
                 <p className="py-10 text-center text-muted-foreground">No company found.</p>
               ) : (

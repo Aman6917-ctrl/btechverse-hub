@@ -205,14 +205,14 @@ export function HeroSection() {
       <div className="container relative">
         <motion.div style={{ y: copyY, opacity: copyOpacity }}>
         <motion.a
-          href="/study"
+          href="/dsa-sheet"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE }}
           className="group mb-8 inline-flex items-center gap-2 rounded-full border border-foreground/20 py-1 pl-1 pr-3.5 text-[13px] font-medium text-foreground/80 transition-colors hover:border-accent/60"
         >
-          <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-foreground">New</span>
-          Live study rooms are here
+          <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">New</span>
+          The DSA Sheet is here
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </motion.a>
 
@@ -264,9 +264,9 @@ export function HeroSection() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 1.1 }}
-              className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground"
+              className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-semibold text-muted-foreground"
             >
-              {["No ads", "No paywall", "One login"].map((t) => (
+              {["No ads", "Free notes", "One login"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5 text-accent" strokeWidth={3} />
                   {t}
@@ -339,14 +339,14 @@ export function HeroSection() {
               <dd className="font-display text-[1.65rem] font-semibold tracking-tight text-foreground min-[420px]:text-4xl sm:text-6xl">
                 <CountUp to={s.to} suffix={s.suffix} />
               </dd>
-              <dt className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-[11px]">{s.label}</dt>
+              <dt className="mt-2 text-xs font-semibold text-muted-foreground sm:text-[11px]">{s.label}</dt>
             </div>
           ))}
         </dl>
 
         {/* Logo strip */}
         <div className="pb-16 pt-16 md:pb-20 md:pt-20">
-          <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Mentors from teams at</p>
+          <p className="mb-6 text-center text-xs font-semibold text-muted-foreground">Mentors from teams at</p>
           <div className="marquee-wrap relative overflow-hidden">
             <div className="marquee flex items-center gap-6">
               {[...companyLogos, ...companyLogos].map((company, i) => (

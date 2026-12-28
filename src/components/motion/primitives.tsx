@@ -23,12 +23,12 @@ import { cn } from "@/lib/utils";
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ------------------------------------------------------------------ */
-/* Reveal: fade + rise + de-blur when scrolled into view               */
+/* Reveal: fade + short rise when scrolled into view               */
 /* ------------------------------------------------------------------ */
 export function Reveal({
   children,
   delay = 0,
-  y = 28,
+  y = 16,
   className,
 }: {
   children: ReactNode;
@@ -40,10 +40,10 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y, filter: "blur(10px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -24px 0px" }}
+      transition={{ duration: 0.45, delay: Math.min(delay, 0.2), ease: EASE }}
     >
       {children}
     </motion.div>

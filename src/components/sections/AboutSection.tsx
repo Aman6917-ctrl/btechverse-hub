@@ -168,7 +168,7 @@ export function AboutSection() {
                 I did my diploma in Mechanical, then joined RCOEM and switched to AIML. New branch, no circle, notes nowhere to be found, and a lot of confusion and backlogs. I didn&apos;t want the next batch to hit the same wall.
               </p>
               <p>
-                So this: one place for notes, PYQs and a study buddy that actually explains. Plus real mentors, people from Google, Amazon and more, for 1:1 sessions. What I didn&apos;t have then, I&apos;m building now.
+                So this: one place for notes, PYQs and a study buddy that actually explains. Plus real mentors, people from Amazon, Oracle and more, for 1:1 sessions. What I didn&apos;t have then, I&apos;m building now.
               </p>
               <p className="font-medium text-foreground">No funding, no big team. Just built with care because it was needed.</p>
             </div>

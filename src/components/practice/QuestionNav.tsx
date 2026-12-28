@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress";
 
 /** Previous / next and "mark solved" on a practice page. */
-export function QuestionNav({ base, index, total, progressKey }: { base: string; index: number; total: number; progressKey: string }) {
+export function QuestionNav({ base, index, total, progressKey, locked }: { base: string; index: number; total: number; progressKey: string; locked?: boolean }) {
   const { solved, toggle } = useProgress();
   const done = solved.has(progressKey);
   return (
@@ -32,9 +32,11 @@ export function QuestionNav({ base, index, total, progressKey }: { base: string;
           )}
         </Button>
       </div>
-      <Button size="sm" variant={done ? "secondary" : "default"} aria-pressed={done} onClick={() => toggle(progressKey)}>
-        <Check /> {done ? "Solved" : "Mark as solved"}
-      </Button>
+      {!locked && (
+        <Button size="sm" variant={done ? "secondary" : "default"} aria-pressed={done} onClick={() => toggle(progressKey)}>
+          <Check /> {done ? "Solved" : "Mark as solved"}
+        </Button>
+      )}
     </div>
   );
 }

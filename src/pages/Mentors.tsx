@@ -68,7 +68,7 @@ export default function Mentors() {
               Expert mentors from leading product companies.
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto text-base md:text-lg">
-              Book 1:1 sessions with engineers from Google, Microsoft, Amazon and more.
+              Book 1:1 sessions with engineers from Amazon, Oracle, Adobe and more.
               Career guidance, interview prep, and placement advice—direct and actionable.
             </p>
           </div>

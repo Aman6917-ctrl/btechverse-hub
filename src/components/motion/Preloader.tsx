@@ -38,7 +38,7 @@ export function Preloader({ onReveal, onDone }: { onReveal: () => void; onDone: 
       }}
       aria-hidden
     >
-      <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+      <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
         <span>Btechverse</span>
         <span>Notes · PYQs · Mentors</span>
       </div>

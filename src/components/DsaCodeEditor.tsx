@@ -18,6 +18,7 @@ import { Code2, Play, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { runCodeInBrowser, runPythonInBrowser, type RunResult } from "@/lib/runCode";
 import { runCompiled, type CompiledLanguage } from "@/lib/run-compiled";
+import { MentorPanel } from "@/components/practice/MentorPanel";
 
 const DEFAULT_STUBS: Record<string, string> = {
   javascript: `// "input" is your test input, already parsed from JSON.
@@ -122,16 +123,20 @@ const startingCode = (question: string, language: LangId) => stored(draftKey(que
 
 export type DsaCodeEditorProps = {
   question: string;
+  /** JSON to start the test input with, taken from the first example. */
+  sample?: string;
+  /** Full problem text, so the mentor knows what is being solved. */
+  problem?: string;
   className?: string;
 };
 
-export function DsaCodeEditor({ question, className }: DsaCodeEditorProps) {
+export function DsaCodeEditor({ question, problem, sample, className }: DsaCodeEditorProps) {
   const [language, setLanguage] = useState<LangId>(() => {
     const saved = stored(LANGUAGE_KEY) as LangId | null;
     return saved && saved in DEFAULT_STUBS ? saved : "javascript";
   });
   const [code, setCode] = useState(() => startingCode(question, language));
-  const [jsonInput, setJsonInput] = useState(question === "Two Sum" ? "[[2, 7, 11, 15], 9]" : "");
+  const [jsonInput, setJsonInput] = useState(question === "Two Sum" ? "[[2, 7, 11, 15], 9]" : (sample ?? ""));
   const [textInput, setTextInput] = useState("4\n2 7 11 15");
   const compiled = isCompiled(language);
   const testInput = compiled ? textInput : jsonInput;
@@ -258,6 +263,20 @@ export function DsaCodeEditor({ question, className }: DsaCodeEditorProps) {
           />
         </div>
 
+        <MentorPanel
+          question={question}
+          problem={problem}
+          language={language}
+          code={code}
+          starter={DEFAULT_STUBS[language]}
+          input={testInput}
+          result={
+            runResult
+              ? ("error" in runResult ? `Error: ${runResult.error}` : `Output: ${runResult.output}`) + (runResult.logs.length ? `\nPrinted: ${runResult.logs.join(" ")}` : "")
+              : undefined
+          }
+        />
+
         {/* Test input + Output */}
         <div ref={outputSectionRef} className="shrink-0 border-t border-border bg-muted/20 lg:max-h-[45%] lg:overflow-y-auto">
           <button
@@ -276,7 +295,7 @@ export function DsaCodeEditor({ question, className }: DsaCodeEditorProps) {
                     "Input your program reads (stdin)"
                   ) : (
                     <>
-                      Test input (JSON, e.g. <code className="bg-muted px-1 rounded">[[2,7,11,15], 9]</code> for Two Sum)
+                      Test input (JSON). Your <code className="bg-muted px-1 rounded">solve</code> function receives it.
                     </>
                   )}
                 </label>
@@ -284,7 +303,7 @@ export function DsaCodeEditor({ question, className }: DsaCodeEditorProps) {
                   className="w-full h-16 rounded border border-border bg-background px-2.5 py-2 text-xs font-mono resize-y focus:outline-none focus:ring-2 focus:ring-ring"
                   value={testInput}
                   onChange={(e) => setTestInput(e.target.value)}
-                  placeholder={compiled ? "Type the input here" : 'e.g. [[2,7,11,15], 9] or {"nums":[2,7,11,15],"target":9}'}
+                  placeholder={compiled ? "Type the input here" : "e.g. [1, 2, 3] or {\"nums\":[2,7],\"target\":9}"}
                   spellCheck={false}
                 />
               </div>

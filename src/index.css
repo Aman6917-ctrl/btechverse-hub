@@ -185,12 +185,7 @@
 
   /* Small uppercase label above section titles */
   .eyebrow {
-    @apply inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/70;
-  }
-
-  .eyebrow::before {
-    content: '';
-    @apply h-2 w-2 rounded-[2px] bg-accent ring-1 ring-foreground/40;
+    @apply inline-flex items-center text-sm font-semibold text-primary;
   }
 
   /* Pill chip */

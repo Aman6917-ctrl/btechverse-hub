@@ -5,7 +5,7 @@
 import { Resend } from "resend";
 import { normalizeFromEmail } from "./email-from.mjs";
 
-export const PLANS = { starter: "Starter (₹199)", interview: "Interview Ready (₹599)" };
+export const PLANS = { plus: "Plus (₹299)", pro: "Pro (₹699)" };
 
 export async function handleInterest(body, user) {
   let planId;

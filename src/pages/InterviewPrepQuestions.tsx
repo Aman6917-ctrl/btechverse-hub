@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { useLayoutEffect, useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { ArrowLeft, ArrowRight, Loader2, Search, Sparkles, MessageSquare } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Loader2, Lock, Search, Sparkles, MessageSquare } from "lucide-react";
 import { INTERVIEW_COMPANIES } from "@/data/companies";
 import { getCompanyDsaQuestions } from "@/data/companyDsaQuestions";
 import { getSqlQuestionsList } from "@/data/sqlQuestions";
@@ -16,6 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { cn } from "@/lib/utils";
+import { usePlanAccess } from "@/lib/use-plan-access";
+import { isFreeQuestion } from "@/lib/prep-access";
 import { apiFetch } from "@/lib/api-fetch";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -38,24 +40,6 @@ type HRAnalysisResult = {
   feedback: string[];
   improvedAnswer: string;
 };
-
-const HR_ANALYSIS_SYSTEM = `You are an expert HR interview coach. The user will send one specific HR interview question and the candidate's written answer. You must respond with a valid JSON object only (no markdown, no code block, no extra text) in this exact shape:
-{"overallScore": <number 1-10>, "criteria": {"structure": <1-10>, "relevance": <1-10>, "star": <1-10>, "clarity": <1-10>}, "feedback": ["point1", "point2", ...], "improvedAnswer": "<full improved answer text>"}
-
-Rules:
-- overallScore: overall quality 1-10 for this specific question.
-- criteria: structure (clear flow), relevance (did they actually answer THIS question—e.g. "Why Oracle?" needs reasons for Oracle, not just intro), star (STAR where applicable), clarity (language).
-- relevance: Score LOW if the candidate did not address what was asked (e.g. only introduced themselves instead of answering "why this company").
-- feedback: 3-5 short bullets. Must mention whether they answered the question or not. Be specific to this question and this answer.
-- improvedAnswer: Must answer THE SAME question that was asked. Use the candidate's real details (college, experience, company names) and weave them into a proper answer to that question. Do not give a generic template—their specific facts must appear in the improved answer. 2-4 sentences, professional tone.`;
-
-function buildHRAnalysisUserPrompt(question: string, answer: string): string {
-  return `Interview question: "${question}"
-
-Candidate's answer: "${answer}"
-
-Analyze only for this question. Score relevance by whether they actually answered this question. In improvedAnswer, answer the same question using the candidate's real details (college, experience, etc.). Respond with the JSON object only.`;
-}
 
 function parseHRAnalysisResponse(content: string): HRAnalysisResult | null {
   const raw = content.trim();
@@ -93,6 +77,7 @@ export default function InterviewPrepQuestions() {
   const [results, setResults] = useState<Record<number, HRAnalysisResult | { raw: string }>>({});
 
   const { solved, toggle } = useProgress();
+  const { paidOnly, hasAccess, checking } = usePlanAccess();
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<"all" | "easy" | "medium" | "hard">("all");
   const [status, setStatus] = useState<"all" | "todo" | "done">("all");
@@ -128,6 +113,7 @@ export default function InterviewPrepQuestions() {
 
   const isDone = (i: number) => solved.has(questionKey(type ?? "", questions[i]));
   const all = questions.map((_, i) => i);
+  const isLocked = (i: number) => !hasAccess && !isFreeQuestion(i);
   const doneCount = all.filter(isDone).length;
   const groups = isDSA
     ? (["easy", "medium", "hard"] as const).map((name) => {
@@ -147,7 +133,13 @@ export default function InterviewPrepQuestions() {
       (level === "all" || dsaDifficulty[i] === level) &&
       (status === "all" || (status === "done") === isDone(i)),
   );
-  const nextUp = all.find((i) => !isDone(i));
+  const nextUp = all.find((i) => !isDone(i) && !isLocked(i));
+  const sections = (isDSA ? (["easy", "medium", "hard"] as const) : (["questions"] as const))
+    .map((label) => {
+      const inSection = all.filter((i) => label === "questions" || dsaDifficulty[i] === label);
+      return { label, all: inSection, done: inSection.filter(isDone).length, rows: inSection.filter((i) => visible.includes(i)) };
+    })
+    .filter((section) => section.rows.length > 0);
   const chip = (active: boolean) =>
     cn(
       "rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-colors",
@@ -165,17 +157,10 @@ export default function InterviewPrepQuestions() {
       return next;
     });
     try {
-      const res = await apiFetch(`/api/chat`, {
+      const res = await apiFetch(`/api/hr-feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [
-            { role: "user", content: buildHRAnalysisUserPrompt(question, trimmed) },
-          ],
-          system: HR_ANALYSIS_SYSTEM,
-          max_tokens: 1000,
-          temperature: 0.4,
-        }),
+        body: JSON.stringify({ question, answer: trimmed }),
       });
       const data = await res.json().catch(() => ({}));
       const content = data.content ?? (data.error ? null : "");
@@ -224,7 +209,7 @@ export default function InterviewPrepQuestions() {
               {isHR
                 ? "Practice your answers below. Type your answer, then get AI feedback with a score graph and an improved version."
                 : isDSA
-                  ? "Click a question to open the practice page with explanation and code editor."
+                  ? "Solve each problem with the code editor, and tick it off as you go."
                   : isSQL
                     ? "Click a question to practice SQL with schema, sample data, and run in the browser."
                     : `Practice these commonly asked questions for ${companyName} interviews.`}
@@ -270,60 +255,37 @@ export default function InterviewPrepQuestions() {
             </div>
           </div>
 
+          {!isDSA && !isSQL && (
           <div
             className={cn(
               "grid grid-cols-1 gap-8 lg:gap-10",
               isHR && "lg:grid-cols-[1fr_300px]",
             )}
           >
-          <ul className={cn("min-w-0", isHR ? "space-y-6" : "overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border self-start")}>
+          <ul className="min-w-0 space-y-6">
             {visible.length === 0 && (
               <li className="p-8 text-center text-sm text-muted-foreground">No question matches these filters.</li>
             )}
             {visible.map((i) => {
               const q = questions[i];
               const done = isDone(i);
+              const locked = isLocked(i);
               return (
-              <li
-                key={i}
-                className={cn(
-                  isHR
-                    ? "p-4 md:p-5 border border-border bg-card rounded-xl hover:border-primary/30 transition-colors"
-                    : "transition-colors hover:bg-muted/50",
-                )}
-              >
-                {isDSA || isSQL ? (
-                  <div className="flex items-center gap-3 px-4 py-3.5 md:px-5">
+              <li key={i} className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/30 md:p-5">
+                <div className="mb-3 flex items-start gap-3">
+                  {locked ? (
+                    <Lock className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-label="Paid question" />
+                  ) : (
                     <SolvedToggle done={done} label={q} onToggle={() => toggle(questionKey(type ?? "", q))} />
-                    <Link
-                      to={`/interview-prep/${company}/${type}/practice/${i}`}
-                      className="group flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <span className="w-6 shrink-0 text-right font-mono text-xs text-muted-foreground">{i + 1}</span>
-                      <span className={cn("min-w-0 flex-1 font-medium", done ? "text-muted-foreground line-through" : "text-foreground")}>{q}</span>
-                      {dsaDifficulty[i] && (
-                        <span
-                          className={cn(
-                            "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                            dsaDifficulty[i] === "easy" && "bg-green-500/15 text-green-700 dark:text-green-400",
-                            dsaDifficulty[i] === "medium" && "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-                            dsaDifficulty[i] === "hard" && "bg-red-500/15 text-red-700 dark:text-red-400",
-                          )}
-                        >
-                          {dsaDifficulty[i]}
-                        </span>
-                      )}
-                      <ArrowRight className="hidden h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary sm:block" />
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="flex items-start gap-3 mb-3">
-                    <SolvedToggle done={done} label={q} onToggle={() => toggle(questionKey(type ?? "", q))} />
-                    <span className="font-medium text-foreground">{q}</span>
-                  </div>
-                )}
+                  )}
+                  <span className="font-medium text-foreground">{q}</span>
+                </div>
 
-                {isHR ? (
+                {isHR && locked ? (
+                  <p className="text-sm text-muted-foreground">
+                    {checking ? "Checking your plan…" : <>In the paid plan. <Link to="/#pricing" className="font-medium text-primary underline">Unlock all questions</Link></>}
+                  </p>
+                ) : isHR ? (
                   <>
                     <Textarea
                       placeholder="Type your answer here and click Analyze to get feedback..."
@@ -334,6 +296,11 @@ export default function InterviewPrepQuestions() {
                       className="min-h-[120px] mb-3 resize-y"
                       disabled={loadingIndex === i}
                     />
+                    {!hasAccess && !checking ? (
+                      <Button variant="outline" asChild className="gap-2">
+                        <Link to="/#pricing"><Lock className="h-4 w-4" /> Unlock AI feedback</Link>
+                      </Button>
+                    ) : (
                     <Button
                       variant="primary"
                       onClick={() => analyzeAnswer(i, q, answers[i] ?? "")}
@@ -347,6 +314,7 @@ export default function InterviewPrepQuestions() {
                       )}
                       {loadingIndex === i ? "Analyzing…" : "Analyze with AI"}
                     </Button>
+                    )}
 
                     {results[i] && (
                       <div className="mt-6 pt-6 border-t border-border">
@@ -464,6 +432,67 @@ export default function InterviewPrepQuestions() {
             </aside>
           )}
           </div>
+          )}
+
+          {(isDSA || isSQL) && (
+            <div className="space-y-4">
+              {visible.length === 0 && (
+                <p className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">No question matches these filters.</p>
+              )}
+              {sections.map((section) => (
+                <details key={section.label} open className="group/section overflow-hidden rounded-2xl border border-border bg-card">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 md:px-5 [&::-webkit-details-marker]:hidden">
+                    <ChevronDown className="h-4 w-4 shrink-0 -rotate-90 text-muted-foreground transition-transform group-open/section:rotate-0" />
+                    <h2 className="font-display text-lg font-semibold capitalize text-foreground">{section.label}</h2>
+                    <div className="ml-auto h-1.5 w-24 overflow-hidden rounded-full bg-muted sm:w-48">
+                      <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(section.done / section.all.length) * 100}%` }} />
+                    </div>
+                    <span className="w-12 text-right font-mono text-xs text-muted-foreground">{section.done}/{section.all.length}</span>
+                  </summary>
+                  <ul className="divide-y divide-border border-t border-border">
+                    {section.rows.map((i) => {
+                      const q = questions[i];
+                      const done = isDone(i);
+                      const locked = isLocked(i);
+                      return (
+                        <li key={i} className={cn("flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 md:px-5", done && "bg-primary/5")}>
+                          {locked ? (
+                            <Lock className="h-5 w-5 shrink-0 text-muted-foreground" aria-label="Paid question" />
+                          ) : (
+                            <SolvedToggle done={done} label={q} onToggle={() => toggle(questionKey(type ?? "", q))} />
+                          )}
+                          <span className="w-6 shrink-0 text-right font-mono text-xs text-muted-foreground">{i + 1}</span>
+                          <Link to={`/interview-prep/${company}/${type}/practice/${i}`} className={cn("min-w-0 flex-1 font-medium hover:text-primary", locked || done ? "text-muted-foreground" : "text-foreground")}>
+                            {q}
+                          </Link>
+                          {paidOnly && !hasAccess && !locked && (
+                            <span className="hidden rounded-full border border-primary/30 px-2 py-0.5 text-[11px] font-semibold uppercase text-primary sm:inline">Free</span>
+                          )}
+                          {dsaDifficulty[i] && (
+                            <span
+                              className={cn(
+                                "hidden w-20 shrink-0 rounded-full py-0.5 text-center text-[11px] font-semibold uppercase tracking-wide sm:inline-block",
+                                dsaDifficulty[i] === "easy" && "bg-green-500/15 text-green-700 dark:text-green-400",
+                                dsaDifficulty[i] === "medium" && "bg-amber-500/15 text-amber-700 dark:text-amber-400",
+                                dsaDifficulty[i] === "hard" && "bg-red-500/15 text-red-700 dark:text-red-400",
+                              )}
+                            >
+                              {dsaDifficulty[i]}
+                            </span>
+                          )}
+                          <Button size="sm" variant={locked ? "ghost" : "outline"} asChild className="w-20 shrink-0">
+                            <Link to={`/interview-prep/${company}/${type}/practice/${i}`} aria-label={`${locked ? "Unlock" : "Solve"} ${q}`}>
+                              {locked ? "Unlock" : done ? "Revise" : "Solve"}
+                            </Link>
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
       </main>
 

@@ -109,7 +109,7 @@ export function BranchesSection() {
               transition={{ duration: 0.18 }}
               className="ml-6 mt-6 flex items-center gap-2 rounded-full bg-foreground px-3.5 py-2 text-background shadow-xl"
             >
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">{hovered.code}</span>
+              <span className="text-xs font-semibold">{hovered.code}</span>
               <span className="h-3 w-px bg-background/30" />
               <span className="text-xs font-medium">{countLabel(hovered.code)}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

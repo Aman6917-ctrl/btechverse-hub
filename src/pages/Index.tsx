@@ -6,6 +6,7 @@ import { ManifestoSection } from "@/components/sections/ManifestoSection";
 import { JourneySection } from "@/components/sections/JourneySection";
 import { ImpactSection } from "@/components/sections/ImpactSection";
 import { StatsSection } from "@/components/sections/StatsSection";
+import { ServicesSection } from "@/components/sections/ServicesSection";
 import { ResourcesSection } from "@/components/sections/ResourcesSection";
 import { BranchesSection } from "@/components/sections/BranchesSection";
 import { MentorsSection } from "@/components/sections/MentorsSection";
@@ -71,6 +72,7 @@ const Index = () => {
         <JourneySection />
         <StatsSection />
         <ImpactSection />
+        <ServicesSection />
         <ResourcesSection />
         <BranchesSection />
         <MentorsSection />
