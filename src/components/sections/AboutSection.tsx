@@ -36,7 +36,7 @@ const team = [
 
 const testimonials = [
   {
-    quote: "Pehle mili hoti toh 3rd sem mein backlog nahi aata. Ab juniors ko bata raha hoon.",
+    quote: "Had I discovered this earlier, I would have cleared my third semester effortlessly. I now recommend it to every junior I meet.",
     author: "Rahul Sharma",
     college: "YCCE",
   },
@@ -46,7 +46,7 @@ const testimonials = [
     college: "IIT BHU",
   },
   {
-    quote: "DBMS 3 months se pending tha. Study Buddy ne ek raat mein samjha diya.",
+    quote: "I had been putting off DBMS for three months. Study Buddy helped me master it in a single night.",
     author: "Ram Singh",
     college: "VJTI",
   },

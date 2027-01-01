@@ -15,7 +15,7 @@ const NotFound = () => {
           4<span className="font-serif font-normal italic text-accent">0</span>4
         </h1>
         <p className="mx-auto mt-4 max-w-sm text-lg text-muted-foreground">
-          Ye page exist nahi karta. Shayad link purana hai ya address galat hai.
+          This page could not be found. The link may be outdated or the address may be incorrect.
         </p>
         <Button size="xl" variant="lime" className="mt-8" asChild>
           <Link to="/">

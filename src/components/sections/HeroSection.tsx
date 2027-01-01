@@ -140,7 +140,7 @@ function AppWindow() {
               transition={{ delay: 1.6, duration: 0.5, ease: EASE }}
               className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3 py-2 text-primary-foreground"
             >
-              Binary search samjhao
+              Explain binary search
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -149,7 +149,7 @@ function AppWindow() {
               className="max-w-[92%] rounded-2xl rounded-bl-md border border-border bg-card px-3 py-2 text-muted-foreground shadow-xs"
             >
               <Typewriter
-                text="Socho dictionary mein word dhoondh rahe ho. Beech se kholo, aadha hissa chhodo, repeat. That's O(log n)."
+                text="Imagine searching for a word in a dictionary. Open to the middle, eliminate half the pages, and repeat. That's O(log n)."
                 startDelay={2500}
                 speed={24}
               />
@@ -218,10 +218,10 @@ export function HeroSection() {
 
         <h1 className="text-[3.1rem] font-semibold leading-[0.92] tracking-[-0.04em] sm:text-8xl lg:text-[7.4rem] xl:text-[9rem]">
           <span className="block">
-            <WordReveal text="Notes nahi milte?" delay={0.1} />
+            <WordReveal text="Struggling to find notes?" delay={0.1} />
           </span>
           <span className="block">
-            <WordReveal text="Tension mat le." delay={0.35} wordClassName="font-serif font-normal italic text-accent" />
+            <WordReveal text="We have you covered." delay={0.35} wordClassName="font-serif font-normal italic text-accent" />
           </span>
         </h1>
 

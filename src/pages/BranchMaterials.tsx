@@ -207,7 +207,7 @@ export default function BranchMaterials() {
             (msg.includes("permission") || msg.includes("Permission") || msg.includes("insufficient"));
           setError(
             isPermission
-              ? "Materials load nahi ho paye. Ek baar logout karke dobara login karo."
+              ? "Unable to load study materials. Please sign out, sign back in, and try again."
               : msg || "Could not load materials"
           );
         }

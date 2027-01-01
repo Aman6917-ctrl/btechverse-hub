@@ -9,7 +9,7 @@ import { getSignedUrl } from "@/lib/signed-url";
 type ChatMsg = { type: "user" | "bot"; message: string };
 
 const NOTE_CONTEXT_SYSTEM =
-  "You are an in-app study assistant. The user is viewing a PDF note, but you cannot see the file itself. Never claim to have read it. If they ask about a specific part, ask them to paste that text, then explain it. Keep answers concise and in simple language (Hinglish ok).";
+  "You are an in-app study assistant. The user is viewing a PDF note, but you cannot see the file itself. Never claim to have read it. If they ask about a specific part, ask them to paste that text, then explain it. Keep answers concise and in clear, well-structured English.";
 
 const PENDING_KEY_PREFIX = "noteView_";
 
@@ -25,7 +25,7 @@ export default function NoteViewPage() {
   const [messages, setMessages] = useState<ChatMsg[]>(() => [
     {
       type: "bot",
-      message: `Ye note ke saath tumhara AI assistant. "${searchParams.get("title") || "Note"}"${searchParams.get("subject") ? ` (${searchParams.get("subject")})` : ""} — kuch bhi puch sakte ho.`,
+      message: `I'm your AI study companion for "${searchParams.get("title") || "Note"}"${searchParams.get("subject") ? ` (${searchParams.get("subject")})` : ""}. Ask me anything about this topic.`,
     },
   ]);
   const [input, setInput] = useState("");
@@ -43,7 +43,7 @@ export default function NoteViewPage() {
       let raw = localStorage.getItem(key);
       if (!raw) raw = sessionStorage.getItem(key);
       if (!raw) {
-        setPdfError("Session expired. Wapas jaa kar View dobara dabayein.");
+        setPdfError("Your session has expired. Please return and click View again.");
         return;
       }
       const data = JSON.parse(raw) as { url?: string; fileUrl?: string; title?: string; subject?: string };
@@ -52,18 +52,18 @@ export default function NoteViewPage() {
         else {
           getSignedUrl(data.fileUrl!)
             .then(setPdfUrl)
-            .catch((err) => setPdfError(err instanceof Error ? err.message : "Document load nahi ho paya."));
+            .catch((err) => setPdfError(err instanceof Error ? err.message : "Unable to load the document."));
         }
         setViewTitle(data.title ?? "Note");
         setViewSubject(data.subject ?? "");
         setMessages([
-          { type: "bot", message: `Ye note ke saath tumhara AI assistant. "${data.title ?? "Note"}"${data.subject ? ` (${data.subject})` : ""} — kuch bhi puch sakte ho.` },
+          { type: "bot", message: `I'm your AI study companion for "${data.title ?? "Note"}"${data.subject ? ` (${data.subject})` : ""}. Ask me anything about this topic.` },
         ]);
       } else {
-        setPdfError("Invalid session. Wapas jaa kar View dobara dabayein.");
+        setPdfError("Invalid session. Please return and click View again.");
       }
     } catch {
-      setPdfError("Invalid session. Wapas jaa kar View dobara dabayein.");
+      setPdfError("Invalid session. Please return and click View again.");
     }
   }, [pendingToken]);
 
@@ -107,10 +107,10 @@ export default function NoteViewPage() {
       .catch((err) => {
         if (cancelled) return;
         if (err?.name === "AbortError") {
-          setPdfError("Document load slow ho raha hai. Retry karein ya Download karke dekhein.");
+          setPdfError("This document is taking longer than expected to load. Please retry or download it to view offline.");
         } else {
           setPdfError(
-            "Document load nahi ho paya. Thodi der baad retry karein."
+            "Unable to load the document right now. Please try again shortly."
           );
         }
       })
@@ -191,8 +191,8 @@ export default function NoteViewPage() {
           {!pdfUrl && !pdfError && (
             <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
-              <p className="text-sm">Document load ho raha hai…</p>
-              <p className="text-xs max-w-[260px] text-center">Agar zyada time lage to page refresh karein ya Back se wapas jaa kar dobara try karein.</p>
+              <p className="text-sm">Loading document…</p>
+              <p className="text-xs max-w-[260px] text-center">If this takes too long, please refresh the page or go back and try again.</p>
             </div>
           )}
           {pdfUrl && (
@@ -200,7 +200,7 @@ export default function NoteViewPage() {
               {!pdfIframeLoaded && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/20 z-10">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  <p className="text-sm text-muted-foreground">PDF load ho raha hai…</p>
+                  <p className="text-sm text-muted-foreground">Loading PDF…</p>
                 </div>
               )}
               <iframe

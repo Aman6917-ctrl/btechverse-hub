@@ -11,7 +11,7 @@ import {
   setPersistence,
   browserLocalPersistence,
 } from "firebase/auth";
-import { getFirebaseAuth } from "@/integrations/firebase/config";
+import { getFirebaseAuth, isFirebaseConfigured } from "@/integrations/firebase/config";
 
 /** Comma-separated list of admin emails (env: VITE_ADMIN_EMAILS). First entry is default admin. */
 const DEFAULT_ADMIN_EMAILS = ["amanvverma109@gmail.com"];
@@ -42,11 +42,16 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isFirebaseConfigured);
   const [redirectError, setRedirectError] = useState<Error | null>(null);
-  const auth = getFirebaseAuth();
+  const auth = isFirebaseConfigured ? getFirebaseAuth() : null;
 
   useEffect(() => {
+    if (!auth) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     setPersistence(auth, browserLocalPersistence).catch(() => {});
     let nullTimeoutId: ReturnType<typeof setTimeout> | null = null;
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -72,7 +77,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [auth]);
 
+  const missingFirebaseError = () =>
+    new Error("Firebase is not configured. Add VITE_FIREBASE_* keys to .env and restart.");
+
   const signUp = async (email: string, password: string) => {
+    if (!auth) return { error: missingFirebaseError() };
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       void track("sign_up", { method: "email" });
@@ -83,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = async (email: string, password: string) => {
+    if (!auth) return { error: missingFirebaseError() };
     try {
       await signInWithEmailAndPassword(auth, email, password);
       void track("login", { method: "email" });
@@ -93,6 +103,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signInWithGoogle = async () => {
+    if (!auth) {
+      const error = missingFirebaseError();
+      setRedirectError(error);
+      return { error };
+    }
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
@@ -110,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearRedirectError = useCallback(() => setRedirectError(null), []);
 
   const signOut = async () => {
+    if (!auth) return;
     await firebaseSignOut(auth);
   };
 

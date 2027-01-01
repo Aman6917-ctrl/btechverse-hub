@@ -61,8 +61,8 @@ export function ResourcesSection() {
           transition={{ duration: 0.45 }}
         >
           <span className="eyebrow">Free downloads</span>
-          <h2 className="section-title mt-4">Jo chahiye, <span className="font-serif font-normal italic">mil jayega.</span></h2>
-          <p className="section-lead">One login. Notes, PYQs, presentations and interview prep, all in one place.</p>
+          <h2 className="section-title mt-4">Everything you need, <span className="font-serif font-normal italic">all in one place.</span></h2>
+          <p className="section-lead">Sign in once for notes, PYQs, presentations, and interview prep.</p>
         </motion.div>
 
         <div className="grid gap-4 md:grid-cols-6">

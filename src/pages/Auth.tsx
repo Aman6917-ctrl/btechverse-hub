@@ -116,13 +116,13 @@ export default function Auth() {
             toast({
               variant: "destructive",
               title: "Login Failed",
-              description: "Email ya password galat hai. Please check karein.",
+              description: "Your email or password is incorrect. Please verify your details and try again.",
             });
           } else if (code === "auth/email-not-verified" || code === "auth/requires-recent-login") {
             toast({
               variant: "destructive",
               title: "Email Not Verified",
-              description: "Pehle apni email verify karein. Check your inbox.",
+              description: "Please verify your email address first. Check your inbox for the verification link.",
             });
           } else {
             toast({
@@ -149,7 +149,7 @@ export default function Auth() {
             toast({
               variant: "destructive",
               title: "Account Exists",
-              description: "Is email se account already hai. Login karein.",
+              description: "An account with this email already exists. Please sign in instead.",
             });
           } else {
             toast({
@@ -291,7 +291,7 @@ export default function Auth() {
                 {isLogin ? "Welcome back" : "Join BTechVerse"}
               </h1>
               <p className="text-muted-foreground text-sm sm:text-base">
-                {isLogin ? "Login karein aur resources access karein" : "Free account banao aur start karo"}
+                {isLogin ? "Sign in to access your study resources" : "Create your free account and begin learning"}
               </p>
             </div>
 
@@ -399,7 +399,7 @@ export default function Auth() {
 
             <motion.div variants={item} className="mt-6 pt-6 border-t border-border text-center">
               <p className="text-sm text-muted-foreground">
-                {isLogin ? "Account nahi hai?" : "Already have an account?"}{" "}
+                {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
                 <button
                   type="button"
                   onClick={() => {

@@ -13,7 +13,7 @@ const steps = [
   {
     kicker: "02 · Understand",
     title: "Understand it, don't just memorise it.",
-    body: "Ask Study Buddy in Hinglish or English. It explains with real-world examples, and re-explains simpler if it didn't click.",
+    body: "Ask Study Buddy anything in plain English. It breaks concepts down with real-world analogies and simplifies them further whenever you need clarity.",
   },
   {
     kicker: "03 · Level up",
@@ -92,7 +92,7 @@ function SceneUnderstand() {
           transition={{ delay: 0.1, ease: EASE }}
           className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-primary-foreground"
         >
-          Deadlock kya hota hai?
+          What is a deadlock?
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -101,7 +101,7 @@ function SceneUnderstand() {
           className="max-w-[90%] rounded-2xl rounded-bl-md border border-border bg-card px-4 py-3 text-muted-foreground shadow-xs"
         >
           <Typewriter
-            text="Do log ek doosre ka wait kar rahe hain, aur dono ke paas wahi cheez hai jo doosre ko chahiye. Koi aage nahi badh sakta. Jaise narrow road par do cars aamne-saamne."
+            text="Two processes wait endlessly for each other because each holds the exact resource the other requires. Neither can proceed—much like two cars facing off on a narrow one-lane bridge."
             startDelay={900}
             speed={22}
           />

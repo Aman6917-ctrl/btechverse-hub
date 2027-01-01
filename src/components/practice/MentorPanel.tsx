@@ -38,7 +38,7 @@ function hush() {
 }
 
 /** Plays the hint in the natural voice; the browser's own voice is the backup. */
-async function say(hindi: string, roman: string) {
+async function say(ttsText: string, displayText: string) {
   hush();
   const turn = spoken;
   try {
@@ -49,18 +49,19 @@ async function say(hindi: string, roman: string) {
     player.src = `data:audio/wav;base64,${data.audio}`;
     await player.play();
   } catch {
-    if (turn === spoken) speak(hindi, roman);
+    if (turn === spoken) speak(ttsText, displayText);
   }
 }
 
-function speak(hindi: string, roman: string) {
+function speak(ttsText: string, displayText: string) {
   const synth = window.speechSynthesis;
   if (!synth) return;
   synth.cancel();
   const voices = synth.getVoices();
-  const hindiVoice = voices.find((v) => v.lang.replace("_", "-") === "hi-IN");
-  const utterance = new SpeechSynthesisUtterance(hindiVoice && hindi ? hindi : roman);
-  const voice = hindiVoice ?? voices.find((v) => v.lang.replace("_", "-") === "en-IN");
+  const voice =
+    voices.find((v) => v.lang.replace("_", "-") === "en-IN") ??
+    voices.find((v) => v.lang.replace("_", "-").startsWith("en-"));
+  const utterance = new SpeechSynthesisUtterance(displayText || ttsText);
   if (voice) utterance.voice = voice;
   utterance.lang = voice?.lang ?? "en-IN";
   synth.speak(utterance);
@@ -225,7 +226,7 @@ export function MentorPanel(props: Props) {
           />
         </div>
       </div>
-      {on && lines.length === 0 && <p className="px-3 pb-2 text-xs text-muted-foreground">Aap code likhiye, main saath mein dekh raha hoon.</p>}
+      {on && lines.length === 0 && <p className="px-3 pb-2 text-xs text-muted-foreground">Start writing your code—I'm following along right beside you.</p>}
       {!on && lines.length === 0 ? (
         <p className="px-3 pb-2 text-xs text-muted-foreground">
           Switch on and your code goes to our AI, which guides you without giving the answer. It can be wrong.

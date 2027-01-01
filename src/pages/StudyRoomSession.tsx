@@ -165,7 +165,7 @@ export default function StudyRoomSession() {
   const copyInviteLink = () => {
     const link = `${window.location.origin}/study/room/${roomId}`;
     void navigator.clipboard.writeText(link);
-    toast({ title: "Link copied", description: "Invite link — dost ko bhejo." });
+    toast({ title: "Link copied", description: "Your invite link is ready—share it with your study partners." });
   };
 
   const shareMeetingLink = async () => {
@@ -187,7 +187,7 @@ export default function StudyRoomSession() {
     void navigator.clipboard.writeText(link);
     toast({
       title: "Meeting link copied",
-      description: "Is link pe click karte hi seedha video call me aa jayega.",
+      description: "Anyone with this link can join the video call directly.",
     });
   };
 

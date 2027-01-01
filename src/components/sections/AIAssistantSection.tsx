@@ -6,8 +6,8 @@ import { LoginRequiredModal } from "@/components/LoginRequiredModal";
 import { apiFetch } from "@/lib/api-fetch";
 
 const QUICK_QUESTIONS = [
-  "Binary search samjhao",
-  "Linked list kya hai?",
+  "Explain binary search",
+  "What is a linked list?",
   "OSI model",
   "SQL joins",
   "Pointers in C",
@@ -117,9 +117,9 @@ export function AIAssistantSection() {
             transition={{ duration: 0.45 }}
           >
             <span className="eyebrow">Study Buddy</span>
-            <h2 className="section-title mt-4">Kuch samajh nahi aa raha? <span className="font-serif font-normal italic text-primary">Pooch le.</span></h2>
+            <h2 className="section-title mt-4">Stuck on a concept? <span className="font-serif font-normal italic text-primary">Just ask.</span></h2>
             <p className="section-lead">
-              Skip the long Google digs. Ask in simple language, Hinglish or English, and get answers that actually stick.
+              Skip endless search results. Ask in plain, clear English and receive explanations that truly stick.
             </p>
 
             <p className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">Try asking</p>
