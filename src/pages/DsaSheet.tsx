@@ -68,7 +68,7 @@ const SHEETS = [
 export default function DsaSheet({ premium = false }: { premium?: boolean }) {
   const sheet = premium ? PREMIUM_SHEET : DSA_SHEET;
   const { solved, toggle } = useProgress();
-  const { hasAccess } = usePlanAccess();
+  const { hasAccess, checking } = usePlanAccess();
   const locked = premium && !PREMIUM_SHEET_FREE && !hasAccess;
   const [revise, setRevise] = useStored<string[]>("bv-revise", []);
   const [notes, setNotes] = useStored<Record<string, string>>("bv-notes", {});
@@ -134,7 +134,9 @@ export default function DsaSheet({ premium = false }: { premium?: boolean }) {
         ))}
       </nav>
 
-      {locked ? (
+      {locked && checking ? (
+        <p className="rounded-3xl border border-border bg-card p-6 text-sm text-muted-foreground">Checking your plan…</p>
+      ) : locked ? (
         <Link to="/#pricing" className="group flex items-center justify-between gap-4 rounded-3xl bg-accent p-6 text-accent-foreground shadow-lg">
           <span className="font-display text-2xl font-semibold">Unlock with Plus or Pro</span>
           <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />

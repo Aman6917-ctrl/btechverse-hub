@@ -15,7 +15,7 @@ const YEARS: { name: string; advice: string; steps: Step[] }[] = [
     advice: "Clear your subjects and learn one language properly. Nothing else is urgent.",
     steps: [
       { do: "Keep your subject notes in one place", why: "Sorted by branch and semester.", label: "Notes", to: "/#branches" },
-      { do: "Start coding with basic maths and arrays", why: "Level 1 of the sheet begins from zero.", label: "Level 1", to: "/dsa-sheet/premium" },
+      { do: "Start coding with basic maths and arrays", why: "The Free Sheet is a good first step.", label: "Free Sheet", to: "/dsa-sheet" },
       { do: "Ask when a concept does not click", why: "Plain English, as many times as you like.", label: "Study Buddy", to: "/#ai-assistant" },
     ],
   },
@@ -23,7 +23,7 @@ const YEARS: { name: string; advice: string; steps: Step[] }[] = [
     name: "2nd year",
     advice: "This is when DSA is built. Twenty minutes a day beats one long Sunday.",
     steps: [
-      { do: "Work down the DSA sheet, level by level", why: "Each pattern tells you how to spot it.", label: "DSA Sheet", to: "/dsa-sheet" },
+      { do: "Work down the DSA sheet, level by level", why: "Free Sheet first, then pattern wise with Plus.", label: "DSA Sheet", to: "/dsa-sheet" },
       { do: "Solve three questions a day", why: "A streak makes you come back.", label: "Daily Challenge", to: "/daily" },
       { do: "Study together before exams", why: "Open a room and share the code.", label: "Study Rooms", to: "/study" },
     ],

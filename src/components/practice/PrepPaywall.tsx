@@ -20,7 +20,7 @@ export function PrepPaywall({ checking, backTo, premiumSheet }: { checking?: boo
       <h2 className="mt-4 font-display text-2xl font-semibold text-foreground">This question is in the paid plan</h2>
       <p className="mt-2 text-sm text-muted-foreground">{premiumSheet ? "The Premium Sheet opens with Plus or Pro. The Free Sheet stays free." : `The first ${FREE_PER_ROUND} questions of every round are free.`}</p>
       <ul className="mx-auto mt-5 w-fit space-y-2 text-left text-sm text-foreground">
-        {["Every DSA, SQL and HR question, for every company", ...(MENTOR_FREE ? [] : ["AI Mentor that guides you by voice while you code"]), "AI feedback on your HR answers", "A 1:1 mentor session with Pro"].map((item) => (
+        {["The Premium pattern-wise DSA Sheet", "Every DSA, SQL and HR question, for every company", ...(MENTOR_FREE ? [] : ["AI Mentor that guides you by voice while you code"]), "AI feedback on your HR answers", "A 1:1 mentor session with Pro"].map((item) => (
           <li key={item} className="flex gap-2">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {item}
           </li>
