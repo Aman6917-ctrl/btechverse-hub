@@ -86,7 +86,7 @@ export function HeroSection({ name = "" }: { name?: string }) {
 
         <ul className="mx-auto grid w-full max-w-sm grid-cols-2 gap-5">
           {[
-            [SITE_NUMBERS.premiumProblems, "questions, pattern by pattern", "bg-[#ffe873]", -3],
+            [SITE_NUMBERS.premiumProblems, "pattern-wise questions in Plus", "bg-[#ffe873]", -3],
             [SITE_NUMBERS.resources, "notes and old papers", "bg-[#cfe6ff]", 2.5],
             [SITE_NUMBERS.companies, "companies to prepare for", "bg-[#ffd5d2]", 2],
             [SITE_NUMBERS.mentors, "mentors who got in", "bg-[#d5f0c8]", -2],

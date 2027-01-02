@@ -11,7 +11,7 @@ import { usePlanAccess } from "@/lib/use-plan-access";
 
 export default function Certificate() {
   const { solved } = useProgress();
-  const { hasAccess } = usePlanAccess();
+  const { hasAccess, checking } = usePlanAccess();
   const [name, setName] = useState("");
   const total = PREMIUM_PROBLEMS.length;
   const done = PREMIUM_PROBLEMS.filter((p) => solved.has(questionKey("dsa", p.name))).length;
@@ -39,7 +39,9 @@ export default function Certificate() {
           <div className="h-full bg-primary" style={{ width: `${(done / total) * 100}%` }} />
         </div>
 
-        {locked ? (
+        {locked && checking ? (
+          <p className="mt-8 text-sm text-muted-foreground">Checking your plan…</p>
+        ) : locked ? (
           <Button size="lg" className="mt-8 rounded-full" asChild>
             <Link to="/#pricing">Unlock with Plus or Pro</Link>
           </Button>

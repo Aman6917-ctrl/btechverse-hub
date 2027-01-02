@@ -20,7 +20,7 @@ export function RoadmapSection() {
       <div className="container max-w-5xl">
         <div className="section-header mx-auto text-center">
           <h2 className="section-title">Index</h2>
-          <p className="section-lead mx-auto">From counting digits to dynamic programming. Six chapters, in order.</p>
+          <p className="section-lead mx-auto">From counting digits to dynamic programming. Six chapters, in order. This is the Premium Sheet, opened by Plus or Pro.</p>
         </div>
 
         <div className="lux overflow-hidden">

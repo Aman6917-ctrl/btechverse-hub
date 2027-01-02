@@ -9,7 +9,7 @@ import { apiFetch } from "@/lib/api-fetch";
 import { getApiBase } from "@/lib/api-base";
 import { buyPlan } from "@/lib/checkout";
 import { PLANS_CHANGED } from "@/lib/use-plan-access";
-import { MENTOR_FREE } from "@/lib/prep-access";
+import { MENTOR_FREE, PREMIUM_SHEET_FREE } from "@/lib/prep-access";
 import { cn } from "@/lib/utils";
 
 /** A feature with `soon` is not built yet, and is shown as such so nobody pays expecting it today. */
@@ -92,6 +92,8 @@ const LOOKS = {
 /** What each plan opens today. `true` is included, a string is a limit, `false` is not included. */
 const COMPARE: [string, boolean | string, boolean | string, boolean | string][] = [
   ["Notes, PPTs and previous year papers", true, true, true],
+  ["Free DSA Sheet", true, true, true],
+  ["Premium pattern-wise DSA Sheet and certificate", PREMIUM_SHEET_FREE, true, true],
   ["AI Study Buddy and Study Rooms", true, true, true],
   ["Daily Challenge with streaks", true, true, true],
   ["Voice AI Mentor in the code editor", MENTOR_FREE ? "1 hour a day" : false, "1 hour a day", "1 hour a day"],

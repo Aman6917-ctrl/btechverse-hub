@@ -115,8 +115,8 @@ export function AlgoStage() {
 
       <div className="flex flex-col gap-2 border-t border-border px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-7">
         <span className="text-muted-foreground">{current.pickable ? "Click any bar to search for that number." : "Step through it at your own speed."}</span>
-        <Link to="/dsa-sheet/premium" className="inline-flex items-center gap-2 font-semibold text-primary">
-          Practise this pattern <ArrowRight className="h-4 w-4" />
+        <Link to="/dsa-sheet" className="inline-flex items-center gap-2 font-semibold text-primary">
+          Practise on the Free Sheet <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
     </div>

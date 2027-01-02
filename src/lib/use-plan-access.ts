@@ -25,10 +25,10 @@ export function usePlanAccess() {
 
   useEffect(() => {
     fetch(`${getApiBase()}/api/payments/config`)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("config"))))
       .then((data) => setPaidOnly(!!data?.enabled))
-      // The server still refuses bookings and AI feedback without a plan.
-      .catch(() => setPaidOnly(false));
+      // If we cannot ask, paid features stay locked.
+      .catch(() => setPaidOnly(true));
   }, []);
 
   useEffect(() => {
