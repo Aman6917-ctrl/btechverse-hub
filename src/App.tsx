@@ -9,7 +9,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
-import { ScrollProgressBar } from "@/components/ScrollProgressBar";
+import { ProgressSync } from "@/components/ProgressSync";
 import { wakeApi } from "@/lib/wake-api";
 
 // Each page is downloaded only when it is visited.
@@ -20,6 +20,8 @@ const Mentors = lazy(() => import("./pages/Mentors"));
 const NoteViewPage = lazy(() => import("./pages/NoteViewPage"));
 const InterviewPrep = lazy(() => import("./pages/InterviewPrep"));
 const DsaSheet = lazy(() => import("./pages/DsaSheet"));
+const Certificate = lazy(() => import("./pages/Certificate"));
+const MyPlan = lazy(() => import("./pages/MyPlan"));
 const DailyChallenge = lazy(() => import("./pages/DailyChallenge"));
 const Readiness = lazy(() => import("./pages/Readiness"));
 const CompanyPrep = lazy(() => import("./pages/CompanyPrep"));
@@ -72,6 +74,7 @@ const App = () => {
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AuthProvider>
+        <ProgressSync />
         <Toaster />
         <Sonner />
         <BrowserRouter
@@ -82,7 +85,6 @@ const App = () => {
         >
           <DisableScrollRestoration />
           <ScrollToTopOnMentors />
-          <ScrollProgressBar />
           <AnalyticsConsent />
           <Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}>
           <Routes>
@@ -98,6 +100,10 @@ const App = () => {
             <Route path="/interview-prep/:company/:type" element={<ProtectedRoute><InterviewPrepQuestions /></ProtectedRoute>} />
             <Route path="/dsa-sheet" element={<ProtectedRoute><DsaSheet /></ProtectedRoute>} />
             <Route path="/dsa-sheet/practice/:questionIndex" element={<ProtectedRoute><DsaPracticePage /></ProtectedRoute>} />
+            <Route path="/dsa-sheet/premium" element={<ProtectedRoute><DsaSheet key="premium" premium /></ProtectedRoute>} />
+            <Route path="/dsa-sheet/premium/practice/:questionIndex" element={<ProtectedRoute><DsaPracticePage /></ProtectedRoute>} />
+            <Route path="/certificate" element={<ProtectedRoute><Certificate /></ProtectedRoute>} />
+            <Route path="/my-plan" element={<ProtectedRoute><MyPlan /></ProtectedRoute>} />
             <Route path="/daily" element={<ProtectedRoute><DailyChallenge /></ProtectedRoute>} />
             <Route path="/readiness" element={<ProtectedRoute><Readiness /></ProtectedRoute>} />
             <Route path="/company-prep" element={<ProtectedRoute><CompanyPrep /></ProtectedRoute>} />

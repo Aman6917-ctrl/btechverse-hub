@@ -1,7 +1,9 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { PROGRESS_SYNCED, touch } from "@/lib/progress-store";
 
 /**
- * Which practice questions are marked solved, kept in this browser.
+ * Which practice questions are marked solved, kept in this browser
+ * and synced to the account by ProgressSync.
  * Keyed by question text, so a question shared by two companies counts for both.
  */
 const KEY = "bv-solved";
@@ -41,14 +43,17 @@ export function toggleSolved(key: string) {
     /* storage blocked: progress lasts until the page is closed */
   }
   listeners.forEach((fn) => fn());
+  touch(`s|${key}`);
 }
 
 function subscribe(fn: () => void) {
   listeners.add(fn);
   window.addEventListener("storage", fn);
+  window.addEventListener(PROGRESS_SYNCED, fn);
   return () => {
     listeners.delete(fn);
     window.removeEventListener("storage", fn);
+    window.removeEventListener(PROGRESS_SYNCED, fn);
   };
 }
 

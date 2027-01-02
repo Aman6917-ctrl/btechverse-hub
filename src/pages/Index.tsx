@@ -1,51 +1,23 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { NotebookCover, notebookName } from "@/components/NotebookCover";
 import { useLocation } from "react-router-dom";
 import { Navbar } from "@/components/layout/Navbar";
+import { YearGuideSection } from "@/components/sections/YearGuideSection";
+import { RoadmapSection } from "@/components/sections/RoadmapSection";
+import { ClosingSection } from "@/components/sections/ClosingSection";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { ManifestoSection } from "@/components/sections/ManifestoSection";
-import { JourneySection } from "@/components/sections/JourneySection";
-import { ImpactSection } from "@/components/sections/ImpactSection";
-import { StatsSection } from "@/components/sections/StatsSection";
-import { ServicesSection } from "@/components/sections/ServicesSection";
-import { ResourcesSection } from "@/components/sections/ResourcesSection";
 import { BranchesSection } from "@/components/sections/BranchesSection";
 import { MentorsSection } from "@/components/sections/MentorsSection";
 import { PricingSection } from "@/components/sections/PricingSection";
 import { AIAssistantSection } from "@/components/sections/AIAssistantSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { Footer } from "@/components/layout/Footer";
-import { Preloader } from "@/components/motion/Preloader";
-import { CursorFollower } from "@/components/motion/CursorFollower";
-import { KineticBands } from "@/components/motion/KineticBands";
-import { SectionRail } from "@/components/motion/SectionRail";
-
-const INTRO_KEY = "bv-intro-seen";
-
-function shouldPlayIntro() {
-  if (typeof window === "undefined") return false;
-  if (window.location.hash) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    return !sessionStorage.getItem(INTRO_KEY);
-  } catch {
-    return false;
-  }
-}
 
 const Index = () => {
   const location = useLocation();
-  const [intro, setIntro] = useState(shouldPlayIntro);
-  const [heroReady, setHeroReady] = useState(!intro);
-  const revealHero = useCallback(() => setHeroReady(true), []);
-  const finishIntro = useCallback(() => {
-    try {
-      sessionStorage.setItem(INTRO_KEY, "1");
-    } catch {
-      /* ignore */
-    }
-    setIntro(false);
-  }, []);
-
+  const [name, setName] = useState(notebookName);
+  // Starts the hero's animations again once the cover has turned, so they are seen.
+  const [turns, setTurns] = useState(0);
   useEffect(() => {
     const hash = location.hash.slice(1); // e.g. "ai-assistant" or "resources"
     if (hash) {
@@ -60,25 +32,19 @@ const Index = () => {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="min-h-screen bg-background overflow-x-clip">
-      {intro && <Preloader onReveal={revealHero} onDone={finishIntro} />}
-      <CursorFollower />
-      <SectionRail />
+    <div className="home min-h-screen overflow-x-clip bg-background text-foreground">
+      <NotebookCover onName={(written) => { setName(written); setTurns((n) => n + 1); }} />
       <Navbar />
       <main>
-        {heroReady ? <HeroSection /> : <section className="min-h-screen" />}
-        <KineticBands />
-        <ManifestoSection />
-        <JourneySection />
-        <StatsSection />
-        <ImpactSection />
-        <ServicesSection />
-        <ResourcesSection />
+        <HeroSection key={turns} name={name} />
+        <RoadmapSection />
+        <YearGuideSection />
         <BranchesSection />
         <MentorsSection />
         <PricingSection />
         <AIAssistantSection />
         <AboutSection />
+        <ClosingSection />
       </main>
       <Footer />
     </div>

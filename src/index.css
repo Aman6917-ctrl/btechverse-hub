@@ -172,11 +172,11 @@
   }
 
   .section-header {
-    @apply max-w-2xl mb-12 md:mb-14;
+    @apply max-w-3xl mb-12 md:mb-16;
   }
 
   .section-title {
-    @apply text-3xl md:text-4xl lg:text-[2.75rem] font-semibold leading-[1.1] text-foreground text-balance;
+    @apply text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.02] tracking-[-0.045em] text-foreground text-balance;
   }
 
   .section-lead {
@@ -449,4 +449,141 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .border-beam::after { animation: none; }
+}
+
+/* ------------------------------------------------------------------
+   Home page: a student's notebook. Ruled paper, ballpoint blue, a red
+   margin, a yellow highlighter, and things taped to the page.
+------------------------------------------------------------------- */
+.home {
+  --background: 48 45% 96%;
+  --foreground: 224 55% 18%;
+  --card: 48 60% 99%;
+  --card-foreground: 224 55% 18%;
+  --popover: 48 60% 99%;
+  --popover-foreground: 224 55% 18%;
+  --primary: 219 74% 44%;
+  --primary-foreground: 48 60% 99%;
+  --accent: 50 100% 66%;
+  --accent-foreground: 224 55% 18%;
+  --muted: 46 30% 91%;
+  --muted-foreground: 222 22% 40%;
+  --secondary: 46 30% 91%;
+  --secondary-foreground: 224 55% 18%;
+  --border: 220 30% 80%;
+  --input: 220 30% 72%;
+  --ring: 219 74% 44%;
+  --pen-red: 356 70% 56%;
+}
+
+/* The back cover. */
+.home footer.dark {
+  --background: 224 55% 14%;
+  --foreground: 48 45% 96%;
+  --primary: 50 100% 66%;
+  --primary-foreground: 224 55% 14%;
+  --muted-foreground: 220 25% 72%;
+  --border: 222 35% 28%;
+}
+
+.home {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, hsl(214 60% 55% / 0.16) 31px 32px);
+}
+.home > main {
+  position: relative;
+}
+.home > main::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: max(0.75rem, calc(50% - 44rem));
+  width: 4px;
+  border-inline: 1px solid hsl(var(--pen-red) / 0.55);
+  pointer-events: none;
+}
+
+.home :is(h1, h2, h3, .font-display) {
+  font-family: "Archivo", "Inter Tight", system-ui, sans-serif;
+}
+.home .section-title,
+.home .headline {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.home > main > section {
+  background-color: transparent;
+}
+
+/* Highlighter, drawn from left to right. */
+.home .marker {
+  background: linear-gradient(transparent 52%, hsl(var(--accent)) 52% 92%, transparent 92%) no-repeat left / 100% 100%;
+  animation: marker 0.9s 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-decoration-break: clone;
+}
+@keyframes marker {
+  from { background-size: 0% 100%; }
+}
+
+/* A strip of tape. */
+.home .tape {
+  position: relative;
+}
+.home .tape::before {
+  content: "";
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  width: 6.5rem;
+  height: 1.6rem;
+  transform: translateX(-50%) rotate(-3deg);
+  background: hsl(46 55% 72% / 0.65);
+  z-index: 2;
+}
+
+/* A sheet of paper stuck on the page. */
+.home .lux {
+  border: 1.5px solid hsl(var(--foreground) / 0.75);
+  border-radius: 4px;
+  background: hsl(var(--card));
+  box-shadow: 5px 6px 0 hsl(var(--foreground) / 0.12);
+}
+
+/* No pills: buttons are rubber stamps that press into the page. */
+:is(.home main, .home header) :is(a, button)[class*="rounded-full"][class*="bg-primary"]:not([aria-label]),
+.home main :is(a, button)[class*="rounded-full"]:not([aria-label]) {
+  border-radius: 3px;
+  border: 1.5px solid hsl(var(--foreground));
+  box-shadow: 3px 3px 0 hsl(var(--foreground) / 0.85);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+:is(.home main, .home header) :is(a, button)[class*="rounded-full"][class*="bg-primary"]:not([aria-label]):active,
+.home main :is(a, button)[class*="rounded-full"]:not([aria-label]):active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 hsl(var(--foreground) / 0.85);
+}
+
+/* Price cards are fee slips, torn off along the bottom. */
+.home #pricing article {
+  border-radius: 0;
+  border-bottom: 0;
+  box-shadow: none;
+  padding-bottom: 3rem;
+}
+.home #pricing article::after {
+  content: "";
+  position: absolute;
+  inset: auto -1.5px -11px;
+  height: 12px;
+  opacity: 1;
+  border-radius: 0;
+  background:
+    linear-gradient(-45deg, transparent 8px, hsl(var(--card)) 0) 0 0 / 16px 12px,
+    linear-gradient(45deg, transparent 8px, hsl(var(--card)) 0) 0 0 / 16px 12px;
+  filter: drop-shadow(0 1.5px 0 hsl(var(--foreground) / 0.75));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .marker {
+    animation: none;
+  }
 }

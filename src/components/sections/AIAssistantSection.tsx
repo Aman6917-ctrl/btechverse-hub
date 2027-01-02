@@ -103,12 +103,7 @@ export function AIAssistantSection() {
   return (
     <section id="ai-assistant" className="py-20 md:py-24">
       <div className="container">
-       <div className="dark relative overflow-hidden rounded-[2rem] border border-border bg-background px-6 py-14 text-foreground md:px-14 md:py-20">
-        <div className="pointer-events-none absolute inset-0" aria-hidden>
-          <div className="aurora-a absolute -left-20 -top-24 h-[26rem] w-[26rem] rounded-full bg-primary/30 blur-[110px]" />
-          <div className="aurora-b absolute -bottom-32 right-0 h-[24rem] w-[24rem] rounded-full bg-emerald-400/20 blur-[110px]" />
-          <div className="absolute inset-0 bg-grid bg-fade-mask opacity-[0.15]" />
-        </div>
+       <div className="dark relative overflow-hidden rounded-lg bg-background px-6 py-14 text-foreground md:px-14 md:py-20">
         <div className="relative grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -116,10 +111,9 @@ export function AIAssistantSection() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.45 }}
           >
-            <span className="eyebrow">Study Buddy</span>
-            <h2 className="section-title mt-4">Stuck on a concept? <span className="font-serif font-normal italic text-primary">Just ask.</span></h2>
+            <h2 className="section-title">Stuck on a concept? Ask.</h2>
             <p className="section-lead">
-              Skip endless search results. Ask in plain, clear English and receive explanations that truly stick.
+              Type it the way you would ask a senior. If the answer does not click, ask for a simpler one.
             </p>
 
             <p className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">Try asking</p>

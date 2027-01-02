@@ -1,11 +1,10 @@
 import { INTERVIEW_COMPANIES } from "@/data/companies";
 import { getCompanyDsaQuestions } from "@/data/companyDsaQuestions";
-import { isFreeQuestion } from "@/lib/prep-access";
 
 export type Level = "easy" | "medium" | "hard";
 
 /** The order to study in. A bare name comes from a company list; the others carry their own level. */
-const TOPICS: [string, (string | [string, Level])[]][] = [
+const TOPICS: Topics = [
   ["Arrays and hashing", [
     "Two Sum",
     "Contains Duplicate",
@@ -173,31 +172,32 @@ const TOPICS: [string, (string | [string, Level])[]][] = [
   ]],
 ];
 
-export type SheetProblem = { name: string; level: Level; href: string; free: boolean };
+export type SheetProblem = { name: string; level: Level; href: string };
+export type Topics = [string, (string | [string, Level])[]][];
 
-/** Level of a company-list question, and whether any company page offers it free. */
-function fromCompanies(name: string): { level: Level; free: boolean } {
-  let level: Level = "medium";
+/** A bare name takes its level from the company lists. */
+function companyLevel(name: string): Level {
   for (const { id } of INTERVIEW_COMPANIES) {
     const set = getCompanyDsaQuestions(id);
-    const all = (["easy", "medium", "hard"] as const).flatMap((l) => set[l].map((question) => ({ question, level: l })));
-    const index = all.findIndex((q) => q.question === name);
-    if (index < 0) continue;
-    level = all[index].level;
-    if (isFreeQuestion(index)) return { level, free: true };
+    const level = (["easy", "medium", "hard"] as const).find((l) => set[l].includes(name));
+    if (level) return level;
   }
-  return { level, free: false };
+  return "medium";
 }
 
-let position = 0;
-export const DSA_SHEET = TOPICS.map(([topic, entries]) => ({
-  topic,
-  problems: entries.map((entry, inTopic): SheetProblem => {
-    const [name, given] = typeof entry === "string" ? [entry, undefined] : entry;
-    const known = given ? { level: given, free: false } : fromCompanies(name);
-    // The first problems of every step are free, like the first questions of every round.
-    return { name, level: known.level, href: `/dsa-sheet/practice/${position++}`, free: known.free || isFreeQuestion(inTopic) };
-  }),
-}));
+/** Numbers the problems top to bottom, so each has its own practice address under `base`. */
+export function buildSheet(topics: Topics, base: string) {
+  let position = 0;
+  return topics.map(([topic, entries]) => ({
+    topic,
+    problems: entries.map((entry): SheetProblem => {
+      const [name, level] = typeof entry === "string" ? [entry, companyLevel(entry)] : entry;
+      return { name, level, href: `${base}/practice/${position++}` };
+    }),
+  }));
+}
+
+/** The free sheet: every problem is open to everyone. */
+export const DSA_SHEET = buildSheet(TOPICS, "/dsa-sheet");
 export const SHEET_PROBLEMS = DSA_SHEET.flatMap((t) => t.problems);
 export const SHEET_NAMES = SHEET_PROBLEMS.map((p) => p.name);

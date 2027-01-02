@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getApiBase } from "@/lib/api-base";
 import { apiFetch } from "@/lib/api-fetch";
+import { membershipOf, type OwnedPlan } from "@/lib/membership";
 
 /** Fired after a purchase or a session request, so every plan button re-reads the student's plans. */
 export const PLANS_CHANGED = "bv-plans-changed";
@@ -13,7 +14,7 @@ export const PLANS_CHANGED = "bv-plans-changed";
 export function usePlanAccess() {
   const { user } = useAuth();
   const [paidOnly, setPaidOnly] = useState<boolean | null>(null);
-  const [plans, setPlans] = useState<{ plan?: string; sessionAvailable?: boolean }[] | null>(null);
+  const [plans, setPlans] = useState<OwnedPlan[] | null>(null);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -51,6 +52,8 @@ export function usePlanAccess() {
   const refresh = useCallback(() => window.dispatchEvent(new Event(PLANS_CHANGED)), []);
   return {
     paidOnly: !!paidOnly,
+    /** The plan actually bought, for badges and My Plan. Null while plans are not on sale. */
+    member: membershipOf(plans ?? []),
     hasPlan: !!plans?.some((p) => p.sessionAvailable === true),
     hasAccess: paidOnly === false || !!plans?.length,
     // Pro tools. "interview" is the retired plan that Pro replaced.

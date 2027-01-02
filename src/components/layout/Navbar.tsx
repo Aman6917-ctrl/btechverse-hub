@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowRight, LogOut } from "lucide-react";
+import { Menu, X, ArrowRight, LogOut, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
+import { usePlanAccess } from "@/lib/use-plan-access";
 
 const navLinks = [
   { name: "DSA Sheet", href: "/dsa-sheet" },
-  { name: "Services", href: "/#services" },
+  { name: "By year", href: "/#services" },
   { name: "Resources", href: "/#branches" },
   { name: "Interview Prep", href: "/interview-prep" },
   { name: "Mentors", href: "/mentors" },
@@ -30,17 +31,13 @@ export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean })
   const { user, signOut, loading, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { member } = usePlanAccess();
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
       // Dark page headers: keep the bar on dark tokens until the header scrolls out from under it.
-      const hero =
-        pathname === "/"
-          ? document.querySelector("main > section")
-          : overDarkHeader
-            ? document.querySelector("[data-dark-hero]")
-            : null;
+      const hero = overDarkHeader ? document.querySelector("[data-dark-hero]") : null;
       setOnHero(!!hero && hero.getBoundingClientRect().bottom > 72);
     };
     onScroll();
@@ -128,6 +125,13 @@ export function Navbar({ overDarkHeader = false }: { overDarkHeader?: boolean })
         <div className="hidden items-center gap-0.5 xl:flex" onMouseLeave={() => setHovered(null)}>
           {allLinks.map((l) => renderLink(l, desktopLink, true))}
         </div>
+
+        {member && (
+          <Link to="/my-plan" aria-label={`My Plan: ${member.name}`} className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground xl:ml-0">
+            <Crown aria-hidden className="h-3.5 w-3.5" />
+            {member.name}
+          </Link>
+        )}
 
         <div className="hidden items-center gap-2 xl:flex">
           {!loading && user ? (

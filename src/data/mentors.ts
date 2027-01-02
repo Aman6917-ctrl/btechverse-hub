@@ -3,6 +3,7 @@
  * Homepage pe sirf pehle 4 dikhte hain; full list /mentors page pe.
  * For guaranteed visible photos on live site: add images in public/mentors/ (e.g. suraj.jpg) and set image: "/mentors/suraj.jpg".
  */
+// Mentor emails and phone numbers are NOT kept here: this file is public. See server/mentor-contacts.mjs.
 export type Mentor = {
   name: string;
   role: string;
@@ -14,10 +15,6 @@ export type Mentor = {
   price: string;
   /** Optional: LinkedIn profile URL */
   linkedin?: string;
-  /** Optional: mentor email – used to send Book Session requests */
-  email?: string;
-  /** Optional: mentor WhatsApp (E.164 e.g. 919876543210) – receives session request */
-  whatsapp?: string;
 };
 
 export const mentors: Mentor[] = [
@@ -29,8 +26,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/suraj-verma.png",
     available: true,
     price: "Free",
-    email: "surajverma0347@gmail.com",
-    whatsapp: "919545368609",
   },
   {
     name: "Vijendra Shekhawat",
@@ -40,8 +35,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/vijendra-shekhawat.png",
     available: true,
     price: "Free",
-    email: "sikarvijendrasingh@gmail.com",
-    whatsapp: "919079999751",
   },
   {
     name: "Tejas Sudhir Tapas",
@@ -51,8 +44,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/tejas-tapas.png",
     available: true,
     price: "Free",
-    email: "tapasts@rknec.edu",
-    whatsapp: "918380073925",
   },
   {
     name: "Kagitha Rohit",
@@ -62,8 +53,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/kagitha-rohit.png",
     available: true,
     price: "Free",
-    email: "rohitkagitha@gmail.com",
-    whatsapp: "918309440714",
   },
   {
     name: "Shashank Sahay",
@@ -82,8 +71,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/shikhar-sahu.png",
     available: true,
     price: "Free",
-    email: "shikharcore01@gmail.com",
-    whatsapp: "917249580196",
   },
   {
     name: "Mrudul Vajpayee",
@@ -93,8 +80,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/mrudul-vajpayee.png",
     available: true,
     price: "Free",
-    email: "mrudulrcoem@gmail.com",
-    whatsapp: "919021415792",
   },
   {
     name: "Mohammed Naveeduddin",
@@ -131,8 +116,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/smruti-badatya.png",
     available: true,
     price: "Free",
-    email: "smruti@agilecoder.in",
-    whatsapp: "917656939746",
   },
   {
     name: "Rishabh Mittal",
@@ -142,8 +125,6 @@ export const mentors: Mentor[] = [
     image: "/mentors/rishabh-mittal.png",
     available: true,
     price: "Free",
-    email: "rishabhmittal143@gmail.com",
-    whatsapp: "918378842019",
   },
   {
     name: "G. Aditya Sharma",
@@ -153,8 +134,6 @@ export const mentors: Mentor[] = [
     image: "",
     available: true,
     price: "Free",
-    email: "adityasharma.gs@gmail.com",
-    whatsapp: "918885004406",
   },
   {
     name: "Prathamesh Rajbhoj",
@@ -164,8 +143,6 @@ export const mentors: Mentor[] = [
     image: "",
     available: true,
     price: "Free",
-    email: "prathamrajbhoj2003@gmail.com",
-    whatsapp: "918767268173",
   },
   {
     name: "Romil Mahajan",
@@ -182,8 +159,6 @@ export const mentors: Mentor[] = [
     image: "",
     available: true,
     price: "Free",
-    email: "romilmahajan01@gmail.com",
-    whatsapp: "919359898864",
   },
   {
     name: "Kush Munot",
@@ -193,7 +168,6 @@ export const mentors: Mentor[] = [
     image: "",
     available: true,
     price: "Free",
-    email: "munot.kgm@gmail.com",
   },
   {
     name: "Bhushan Madankar",
@@ -226,8 +200,6 @@ export const mentors: Mentor[] = [
     image: "",
     available: true,
     price: "Free",
-    email: "aarshgangulwar23@gmail.com",
-    whatsapp: "919168231204",
   },
   {
     name: "Deepa Chaudhary",

@@ -1,0 +1,21 @@
+# Sends "your plan ends soon" emails once a day. Needs the repository secret CRON_SECRET,
+# equal to the CRON_SECRET set on the API server.
+name: Plan reminders
+on:
+  schedule:
+    - cron: "30 4 * * *" # 10:00 IST
+  workflow_dispatch:
+permissions: {}
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the API to send due reminders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          CRON_SECRET=$(printf '%s' "$CRON_SECRET" | tr -d '[:space:]')
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET is not set, skipping."; exit 0; fi
+          curl -fsS -X POST --max-time 120 --retry 3 --retry-delay 30 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            https://btechverse-hub.onrender.com/api/cron/reminders
