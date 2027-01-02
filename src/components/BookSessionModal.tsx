@@ -53,13 +53,9 @@ type BookSessionModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mentorName: string;
-  /** Optional: mentor email – they receive the request too */
-  mentorEmail?: string;
-  /** Optional: mentor WhatsApp (E.164) – they receive the same message on WhatsApp */
-  mentorWhatsapp?: string;
 };
 
-export function BookSessionModal({ open, onOpenChange, mentorName, mentorEmail, mentorWhatsapp }: BookSessionModalProps) {
+export function BookSessionModal({ open, onOpenChange, mentorName }: BookSessionModalProps) {
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
   const form = useForm<BookSessionFormValues>({
@@ -80,8 +76,6 @@ export function BookSessionModal({ open, onOpenChange, mentorName, mentorEmail, 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mentorName,
-          mentorEmail: mentorEmail || undefined,
-          mentorWhatsapp: mentorWhatsapp || undefined,
           name: values.name,
           year: values.year,
           phone: values.phone,

@@ -37,6 +37,10 @@ const { handleBookSession } = await import("./book-session.mjs");
 const { handleInterest } = await import("./interest.mjs");
 const { createPayments } = await import("./payments.mjs");
 const payments = createPayments();
+const { createProgress } = await import("./progress.mjs");
+const progress = createProgress();
+const { createReminders } = await import("./reminders.mjs");
+const reminders = createReminders();
 const { handleRunCode } = await import("./run-code.mjs");
 const { getUser, isAdminEmail, rateLimited } = await import("./security.mjs");
 
@@ -227,6 +231,19 @@ async function route(req, res, url) {
     const user = await requireUser(req, res, "my-plans", 30);
     if (!user) return;
     const out = await payments.mine(user);
+    return send(res, out.statusCode, out.body);
+  }
+
+  if (is("POST", "/api/progress")) {
+    const user = await requireUser(req, res, "progress", 40);
+    if (!user) return;
+    const out = await progress.sync(await readBody(req, 1_200_000), user);
+    return send(res, out.statusCode, out.body);
+  }
+
+  // Called by the daily GitHub Actions job; the secret is the proof.
+  if (is("POST", "/api/cron/reminders")) {
+    const out = await reminders.run(req.headers.authorization);
     return send(res, out.statusCode, out.body);
   }
 

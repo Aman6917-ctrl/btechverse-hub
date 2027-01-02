@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoginRequiredModal } from "@/components/LoginRequiredModal";
 import counts from "@/data/branch-counts.json";
+import { SITE_NUMBERS } from "@/lib/site-numbers";
 import { Reveal } from "@/components/motion/primitives";
+import { cn } from "@/lib/utils";
 
 const fileCounts: Record<string, number> = counts;
 const countLabel = (code: string) => (fileCounts[code] ? `${fileCounts[code]} files` : "Coming soon");
+
+const STICKERS = ["bg-[#ffe873]", "bg-[#cfe6ff]", "bg-[#ffd5d2]", "bg-[#d5f0c8]"];
 
 const branches = [
   { name: "Computer Science", code: "CSE" },
@@ -25,18 +28,6 @@ export function BranchesSection() {
   const { user } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [redirectTo, setRedirectTo] = useState("/");
-  const [hovered, setHovered] = useState<(typeof branches)[number] | null>(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 420, damping: 36, mass: 0.4 });
-  const sy = useSpring(my, { stiffness: 420, damping: 36, mass: 0.4 });
-  const jumpTo = (x: number, y: number) => {
-    mx.set(x);
-    my.set(y);
-    sx.jump(x);
-    sy.jump(y);
-  };
-
   const handleBranchClick = (e: React.MouseEvent, code: string) => {
     if (!user) {
       e.preventDefault();
@@ -46,77 +37,38 @@ export function BranchesSection() {
   };
 
   return (
-    <section id="branches" className="dark relative mx-2 rounded-[2rem] bg-background py-24 text-foreground md:mx-4 md:rounded-[3.5rem] md:py-32">
+    <section id="branches" className="relative border-t border-border py-20 md:py-28">
       <div className="container">
         <Reveal className="section-header">
-          <span className="eyebrow">Branches</span>
-          <h2 className="section-title mt-4">
-            Choose your <span className="font-serif font-normal italic">branch.</span>
-          </h2>
-          <p className="section-lead">Notes, PYQs and slides sorted by branch, so you find them in two clicks.</p>
+          <p className="-rotate-1 font-hand text-2xl text-primary">pick yours</p>
+          <h2 className="section-title">Your notes, by branch</h2>
+          <p className="section-lead">{SITE_NUMBERS.notes} notes, {SITE_NUMBERS.papers} previous year papers and {SITE_NUMBERS.ppts} presentations. Free, after you sign in.</p>
         </Reveal>
 
-        <div className="grid border-t border-foreground/20 lg:grid-cols-2 lg:gap-x-14">
+        {/* The name stickers that go on the front of a notebook. */}
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {branches.map((branch, index) => (
-            <Reveal key={branch.code} delay={(index % 2) * 0.05} y={16}>
-              <Link
-                to={`/branch/${encodeURIComponent(branch.code)}`}
-                onClick={(e) => handleBranchClick(e, branch.code)}
-                onPointerEnter={(e) => {
-                  jumpTo(e.clientX, e.clientY);
-                  setHovered(branch);
-                }}
-                onPointerLeave={() => setHovered(null)}
-                onPointerMove={(e) => {
-                  mx.set(e.clientX);
-                  my.set(e.clientY);
-                }}
-                className="group relative block overflow-hidden border-b border-foreground/20"
-              >
-                <span
-                  aria-hidden
-                  className="absolute inset-0 origin-bottom scale-y-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
-                />
-                <div className="relative flex items-center gap-4 px-2 py-5 transition-[padding,color] duration-500 group-hover:px-5 group-hover:text-primary-foreground md:gap-6 md:py-6">
-                  <span className="w-7 font-mono text-xs text-muted-foreground transition-colors group-hover:text-primary-foreground/60">
-                    {String(index + 1).padStart(2, "0")}
+            <li key={branch.code}>
+              <Reveal delay={(index % 4) * 0.06} y={16} className="h-full">
+                <Link to={`/branch/${encodeURIComponent(branch.code)}`} onClick={(e) => handleBranchClick(e, branch.code)}
+                  className={cn("group block h-full rounded-xl p-1.5 text-[#16234a] shadow-[2px_5px_12px_rgb(22_35_74/0.18)] transition-transform duration-200 hover:-translate-y-1 hover:-rotate-2", STICKERS[index % 4])}>
+                  <span className="flex h-full flex-col rounded-lg border-2 border-[#16234a]/70 bg-white p-4">
+                    <span className="flex justify-between text-xs font-semibold text-[#4a5578]">
+                      <span>Subject notes</span>
+                      <span className="font-mono">{branch.code}</span>
+                    </span>
+                    <span className="mt-3 flex-1 border-b border-[#16234a]/25 pb-2 font-display text-xl font-bold leading-tight">{branch.name}</span>
+                    <span className="mt-2 flex items-center justify-between font-hand text-2xl text-[#1d55c4]">
+                      {countLabel(branch.code)}
+                      <ArrowUpRight className="h-5 w-5 transition-transform group-hover:rotate-45" />
+                    </span>
                   </span>
-                  <span className="min-w-0 flex-1 font-display text-xl font-medium tracking-tight md:text-2xl">{branch.name}</span>
-                  <span className="hidden font-mono text-xs text-muted-foreground transition-colors group-hover:text-primary-foreground/70 xl:inline">
-                    {countLabel(branch.code)}
-                  </span>
-                  <span className="rounded-full border border-current/30 px-2.5 py-0.5 font-mono text-[11px] font-medium">{branch.code}</span>
-                  <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform duration-500 group-hover:rotate-45" />
-                </div>
-              </Link>
-            </Reveal>
+                </Link>
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
-
-      <AnimatePresence>
-        {hovered && (
-          <motion.div
-            key="branch-peek"
-            style={{ x: sx, y: sy }}
-            className="pointer-events-none fixed left-0 top-0 z-[60] hidden [@media(pointer:fine)]:block"
-            aria-hidden
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ duration: 0.18 }}
-              className="ml-6 mt-6 flex items-center gap-2 rounded-full bg-foreground px-3.5 py-2 text-background shadow-xl"
-            >
-              <span className="text-xs font-semibold">{hovered.code}</span>
-              <span className="h-3 w-px bg-background/30" />
-              <span className="text-xs font-medium">{countLabel(hovered.code)}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       <LoginRequiredModal open={showLoginModal} onOpenChange={setShowLoginModal} redirect={redirectTo} />
     </section>

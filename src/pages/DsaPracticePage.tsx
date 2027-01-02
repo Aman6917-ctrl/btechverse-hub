@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
 import { useLayoutEffect, Suspense, lazy } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { QuestionNav } from "@/components/practice/QuestionNav";
@@ -10,8 +10,9 @@ import { getCompanyDsaQuestions } from "@/data/companyDsaQuestions";
 import { getQuestionDescription } from "@/data/dsaQuestionDescriptions";
 import { PrepPaywall } from "@/components/practice/PrepPaywall";
 import { usePlanAccess } from "@/lib/use-plan-access";
-import { isFreeQuestion } from "@/lib/prep-access";
+import { isFreeQuestion, PREMIUM_SHEET_FREE } from "@/lib/prep-access";
 import { SHEET_PROBLEMS } from "@/data/dsaSheet";
+import { PREMIUM_PROBLEMS } from "@/data/premiumSheet";
 import { sampleInput } from "@/lib/sample-input";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +30,8 @@ export default function DsaPracticePage() {
   const { company, questionIndex } = useParams<{ company: string; questionIndex: string }>();
 
   const { hasAccess, checking } = usePlanAccess();
+  const premium = useLocation().pathname.startsWith("/dsa-sheet/premium");
+  const sheet = premium ? PREMIUM_PROBLEMS : SHEET_PROBLEMS;
 
   useLayoutEffect(() => {
     scrollToTop();
@@ -36,20 +39,20 @@ export default function DsaPracticePage() {
 
   // Without a company in the address, this is the DSA sheet.
   const companyName = INTERVIEW_COMPANIES.find((c) => c.id === company)?.name ?? company;
-  const base = company ? `/interview-prep/${company}/dsa` : "/dsa-sheet";
-  const listName = company ? `${companyName} DSA Questions` : "DSA Sheet";
+  const base = company ? `/interview-prep/${company}/dsa` : premium ? "/dsa-sheet/premium" : "/dsa-sheet";
+  const listName = company ? `${companyName} DSA Questions` : premium ? "Premium Sheet" : "DSA Sheet";
   const dsaSet = company ? getCompanyDsaQuestions(company) : null;
-  const questions = dsaSet ? [...dsaSet.easy, ...dsaSet.medium, ...dsaSet.hard] : SHEET_PROBLEMS.map((p) => p.name);
+  const questions = dsaSet ? [...dsaSet.easy, ...dsaSet.medium, ...dsaSet.hard] : sheet.map((p) => p.name);
   const difficulties: ("easy" | "medium" | "hard")[] = dsaSet
     ? [...dsaSet.easy.map(() => "easy" as const), ...dsaSet.medium.map(() => "medium" as const), ...dsaSet.hard.map(() => "hard" as const)]
-    : SHEET_PROBLEMS.map((p) => p.level);
+    : sheet.map((p) => p.level);
 
   const index = Math.max(0, parseInt(questionIndex ?? "0", 10) || 0);
   const safeIndex = Math.max(0, Math.min(index, questions.length - 1));
   const question = questions[safeIndex] ?? "";
   const difficulty = difficulties[safeIndex];
   const description = getQuestionDescription(question);
-  const free = company ? isFreeQuestion(safeIndex) : !!SHEET_PROBLEMS[safeIndex]?.free;
+  const free = company ? isFreeQuestion(safeIndex) : !premium || PREMIUM_SHEET_FREE;
   const locked = !free && !hasAccess;
 
   const difficultyLabel =
@@ -79,7 +82,7 @@ export default function DsaPracticePage() {
           <QuestionNav base={base} index={safeIndex} total={questions.length} progressKey={questionKey("dsa", question)} locked={locked} />
 
           {locked ? (
-            <PrepPaywall checking={checking} backTo={base} />
+            <PrepPaywall checking={checking} backTo={premium ? "/dsa-sheet" : base} premiumSheet={premium} />
           ) : (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
             {/* Left: Question + static description */}

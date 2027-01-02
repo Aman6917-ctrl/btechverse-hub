@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Loader2, Lock } from "lucide-react";
+import { Check, Loader2, Lock } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ type Props = {
 
 /** Page frame for the preparation tools: a dark masthead, then the work, with the plan lock in one place. */
 export function ToolPage({ eyebrow, title, accent, lead, plan, aside, children }: Props) {
-  const { hasAccess, isPro, checking } = usePlanAccess();
+  const { hasAccess, isPro, checking, member } = usePlanAccess();
   const locked = plan === "pro" ? !isPro : plan === "plus" ? !hasAccess : false;
   const tabs = useRef<HTMLUListElement>(null);
   const { pathname } = useLocation();
@@ -53,7 +53,11 @@ export function ToolPage({ eyebrow, title, accent, lead, plan, aside, children }
               <li key={tool.to}>
                 <NavLink to={tool.to} className={({ isActive }) => cn("flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", isActive && "bg-primary text-primary-foreground hover:text-primary-foreground")}>
                   {tool.name}
-                  <span className="text-xs font-semibold opacity-70">{tool.plan}</span>
+                  {member && (tool.plan === "Plus" || member.name === "Pro") && tool.plan !== "Free" ? (
+                    <><Check aria-hidden className="h-3.5 w-3.5" /><span className="sr-only">Included in your plan</span></>
+                  ) : (
+                    <span className="text-xs font-semibold opacity-70">{tool.plan}</span>
+                  )}
                 </NavLink>
               </li>
             ))}

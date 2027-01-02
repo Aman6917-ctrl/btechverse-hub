@@ -1,3 +1,7 @@
 # Allow Google Sign-In popup (fixes "COOP would block window.closed" error)
 /*
   Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+  Permissions-Policy: geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ const PLANS = [
     note: "For everyone",
     tagline: "Learn the fundamentals. Explore your potential.",
     features: [
+      have("Free DSA Sheet"),
       have("Selected DSA and Core CS resources"),
       have("Basic coding practice"),
       soon("Selected aptitude questions"),
@@ -46,14 +48,12 @@ const PLANS = [
     note: "Valid 30 days",
     tagline: "Everything you need for structured placement preparation.",
     features: [
-      have("Complete DSA and coding resources"),
-      have("Complete Core CS and SQL preparation"),
+      have("Everything in Free"),
       have("Company-wise interview preparation"),
       have("Complete interview question bank, with AI HR feedback"),
-      have("Complete Study Room access"),
-      have("Full learning resource library"),
       have("Placement Readiness Score"),
       have("Company Preparation Mode"),
+      have("Premium pattern-wise DSA Sheet"),
       ...(MENTOR_FREE ? [] : [MENTOR_FEATURE]),
       soon("Complete aptitude resources and mock tests"),
       soon("Resume preparation resources"),
@@ -84,9 +84,9 @@ const PLANS = [
 ] as const;
 
 const LOOKS = {
-  Free: { card: "border border-border bg-card lg:mt-6", variant: "outline", button: "" },
-  Plus: { card: "dark bg-background shadow-xl ring-1 ring-primary/40", variant: "default", button: "" },
-  Pro: { card: "border border-foreground/15 bg-accent/35 lg:mt-6", variant: "default", button: "" },
+  Free: { card: "lux lg:mt-6", variant: "outline", button: "" },
+  Plus: { card: "lux ring-2 ring-primary", variant: "default", button: "" },
+  Pro: { card: "lux lg:mt-6", variant: "default", button: "" },
 } as const;
 
 /** What each plan opens today. `true` is included, a string is a limit, `false` is not included. */
@@ -145,6 +145,7 @@ function PlanTable() {
 export function PricingSection() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [sending, setSending] = useState<string | null>(null);
   const [sent, setSent] = useState<string[]>([]);
   const [showLogin, setShowLogin] = useState(false);
@@ -206,6 +207,7 @@ export function PricingSection() {
           title: "Payment received",
           description: plan === "pro" ? "Interview prep is unlocked. We will email you to schedule your session." : "Interview prep is unlocked.",
         });
+        navigate("/my-plan?welcome=1");
       } else if (result === "pending") {
         toast({
           title: "Payment is being confirmed",
@@ -250,10 +252,9 @@ export function PricingSection() {
   return (
     <section id="pricing" className="border-t border-border py-20 md:py-24">
       <div className="container">
-        <div className="section-header">
-          <span className="eyebrow">{payments.enabled ? "Plans" : "Plans · Coming soon"}</span>
-          <h2 className="section-title mt-4">
-            Study for free. <span className="font-serif font-normal italic">Pay to get interview ready.</span>
+        <div className="section-header mx-auto text-center [&_.section-lead]:mx-auto">
+          <h2 className="section-title">
+            Studying is free. Interview prep is paid.
           </h2>
           <p className="section-lead">
             {payments.enabled
@@ -274,7 +275,7 @@ export function PricingSection() {
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-muted-foreground">{plan.step}</p>
                   {"highlight" in plan && (
-                    <span className="rounded-full bg-primary px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground">Recommended</span>
+                    <span className="-rotate-6 rounded-[3px] border-[3px] border-double border-[hsl(356_70%_56%)] px-3 py-1 text-xs font-bold uppercase tracking-widest text-[hsl(356_70%_50%)]">Recommended</span>
                   )}
                 </div>
                 <h3 className="mt-6 font-serif text-5xl font-normal italic text-foreground">{plan.name}</h3>

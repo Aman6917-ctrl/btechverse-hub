@@ -17,6 +17,7 @@ export default {
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
         display: ["Inter Tight", "Inter", "system-ui", "sans-serif"],
+        hand: ["Caveat", "Bradley Hand", "cursive"],
         serif: ["Instrument Serif", "Georgia", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },

@@ -1,21 +1,32 @@
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, ChevronDown, Lock, NotebookPen, Search, Star } from "lucide-react";
+import { ArrowRight, Award, Check, ChevronDown, Lock, NotebookPen, Search, Star } from "lucide-react";
 import { ToolPage } from "@/components/ToolPage";
 import { DSA_SHEET, type SheetProblem } from "@/data/dsaSheet";
+import { LEVEL_PLAN, PATTERN_GUIDES, PREMIUM_SHEET, type PatternGuide } from "@/data/premiumSheet";
 import { questionKey, useProgress } from "@/lib/progress";
+import { PROGRESS_SYNCED, touch } from "@/lib/progress-store";
 import { usePlanAccess } from "@/lib/use-plan-access";
+import { PREMIUM_SHEET_FREE } from "@/lib/prep-access";
 import { cn } from "@/lib/utils";
 
-/** Revision marks and notes, kept in this browser. */
+/** Revision marks and notes, kept in this browser and synced by ProgressSync. */
 function useStored<T>(key: string, empty: T) {
-  const [value, setValue] = useState<T>(() => {
+  const load = () => {
     try {
       return JSON.parse(localStorage.getItem(key) ?? "") as T;
     } catch {
       return empty;
     }
-  });
+  };
+  const [value, setValue] = useState<T>(load);
+  useEffect(() => {
+    const reload = () => setValue(load());
+    window.addEventListener(PROGRESS_SYNCED, reload);
+    return () => window.removeEventListener(PROGRESS_SYNCED, reload);
+    // load only reads the fixed key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   const save = (next: T) => {
     setValue(next);
     try {
@@ -31,23 +42,48 @@ const LEVELS = ["easy", "medium", "hard"] as const;
 const FILTERS = ["all", ...LEVELS, "revise"] as const;
 const LEVEL_TEXT = { easy: "text-primary", medium: "text-amber-700", hard: "text-red-700" };
 
-export default function DsaSheet() {
+/** How to recognise and write a pattern. Without a plan only the first part shows. */
+function Guide({ guide, locked }: { guide: PatternGuide; locked: boolean }) {
+  return (
+    <div className="space-y-4 border-t border-border bg-muted/40 p-4 text-sm sm:p-6">
+      <p><span className="font-semibold text-foreground">Spot it: </span><span className="text-muted-foreground">{guide.spot}</span></p>
+      {locked ? (
+        <p className="flex items-center gap-2 text-muted-foreground"><Lock aria-hidden className="h-4 w-4" /> The method, code template and common mistake open with Plus or Pro.</p>
+      ) : (
+        <>
+          <p><span className="font-semibold text-foreground">How it works: </span><span className="text-muted-foreground">{guide.idea}</span></p>
+          <pre className="overflow-x-auto rounded-2xl bg-[#08110e] p-4 text-xs leading-relaxed text-[#f6f4ee]"><code>{guide.code}</code></pre>
+          <p><span className="font-semibold text-amber-700">Common mistake: </span><span className="text-muted-foreground">{guide.trap}</span></p>
+        </>
+      )}
+    </div>
+  );
+}
+
+const SHEETS = [
+  { to: "/dsa-sheet", name: "Free Sheet", who: "Free for everyone", premium: false },
+  { to: "/dsa-sheet/premium", name: "Premium Sheet", who: PREMIUM_SHEET_FREE ? "Pattern wise, free for now" : "For Plus and Pro", premium: true },
+];
+
+export default function DsaSheet({ premium = false }: { premium?: boolean }) {
+  const sheet = premium ? PREMIUM_SHEET : DSA_SHEET;
   const { solved, toggle } = useProgress();
   const { hasAccess } = usePlanAccess();
+  const locked = premium && !PREMIUM_SHEET_FREE && !hasAccess;
   const [revise, setRevise] = useStored<string[]>("bv-revise", []);
   const [notes, setNotes] = useStored<Record<string, string>>("bv-notes", {});
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
-  const [open, setOpen] = useState<string | null>(DSA_SHEET[0].topic);
+  const [open, setOpen] = useState<string | null>(sheet[0].topic);
   const [writing, setWriting] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
-  const problems = DSA_SHEET.flatMap((t) => t.problems);
+  const problems = sheet.flatMap((t) => t.problems);
   const isDone = (p: SheetProblem) => solved.has(questionKey("dsa", p.name));
   const done = problems.filter(isDone).length;
   const search = query.trim().toLowerCase();
   const matches = (p: SheetProblem) =>
     p.name.toLowerCase().includes(search) && (filter === "all" || (filter === "revise" ? revise.includes(p.name) : p.level === filter));
-  const next = problems.find((p) => !isDone(p) && (p.free || hasAccess));
+  const next = problems.find((p) => !isDone(p));
   const percent = Math.round((done / problems.length) * 100);
 
   return (
@@ -55,7 +91,11 @@ export default function DsaSheet() {
       eyebrow="DSA Sheet"
       title="One sheet."
       accent="Top to bottom."
-      lead={`${problems.length} interview problems in the order to learn them. Solve, run your code, and ask the AI Mentor when you are stuck.`}
+      lead={
+        !premium
+          ? `${problems.length} interview problems in the order to learn them, free for everyone. Solve, run your code, and ask the AI Mentor when you are stuck.`
+          : `${sheet.length} patterns and ${problems.length} problems in ${LEVEL_PLAN.length} levels, from basic maths to advanced. Learn to recognise each pattern, then practise it.`
+      }
       aside={
         <div className="flex items-center gap-6 rounded-3xl border border-border bg-card p-6">
           <div className="relative h-28 w-28 shrink-0" role="img" aria-label={`${done} of ${problems.length} solved`}>
@@ -82,7 +122,24 @@ export default function DsaSheet() {
         </div>
       }
     >
-      {next ? (
+      <nav aria-label="Choose a sheet" className="mb-6 grid grid-cols-2 gap-3">
+        {SHEETS.map((s) => (
+          <Link key={s.to} to={s.to} aria-current={s.premium === premium ? "page" : undefined}
+            className={cn("rounded-3xl border bg-card p-4 shadow-sm sm:p-5", s.premium === premium ? "border-primary ring-2 ring-primary" : "border-border")}>
+            <span className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
+              {s.name} {s.premium && !PREMIUM_SHEET_FREE && !hasAccess && <Lock aria-hidden className="h-4 w-4 text-muted-foreground" />}
+            </span>
+            <span className="mt-1 block text-xs text-muted-foreground">{s.who}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {locked ? (
+        <Link to="/#pricing" className="group flex items-center justify-between gap-4 rounded-3xl bg-accent p-6 text-accent-foreground shadow-lg">
+          <span className="font-display text-2xl font-semibold">Unlock with Plus or Pro</span>
+          <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
+        </Link>
+      ) : next ? (
         <Link to={next.href} className="group flex items-center justify-between gap-4 rounded-3xl bg-accent p-6 text-accent-foreground shadow-lg transition-transform hover:-translate-y-0.5">
           <span>
             <span className="block text-sm font-semibold">{done ? "Continue where you left off" : "Start here"}</span>
@@ -92,8 +149,16 @@ export default function DsaSheet() {
         </Link>
       ) : (
         <p className="rounded-3xl bg-accent p-6 font-semibold text-accent-foreground shadow-lg">
-          {done === problems.length ? "You finished the sheet. Revise your starred problems." : "You finished the free problems. The rest open with Plus."}
+          You finished the sheet. Revise your starred problems.
         </p>
+      )}
+
+      {premium && !locked && (
+        <Link to="/certificate" className="mt-3 flex items-center gap-3 rounded-3xl border border-border bg-card p-4 text-sm shadow-sm sm:px-6">
+          <Award aria-hidden className="h-5 w-5 shrink-0 text-primary" />
+          <span className="flex-1 text-foreground">Finish all {problems.length} and get your completion certificate</span>
+          <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-primary" />
+        </Link>
       )}
 
       <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -113,13 +178,25 @@ export default function DsaSheet() {
       </div>
 
       <div className="mt-8 space-y-3">
-        {DSA_SHEET.map(({ topic, problems: all }, step) => {
+        {sheet.map(({ topic, problems: all }, step) => {
           const list = all.filter(matches);
           if (!list.length) return null;
           const count = all.filter(isDone).length;
           const expanded = filter !== "all" || search !== "" || open === topic;
+          const guide = premium ? PATTERN_GUIDES[topic] : undefined;
+          // A level heading goes above its first pattern that is on screen.
+          const levelIndex = premium ? LEVEL_PLAN.findIndex((l) => l.patterns.includes(topic)) : -1;
+          const level = LEVEL_PLAN[levelIndex];
+          const first = level && sheet.find((t) => level.patterns.includes(t.topic) && t.problems.some(matches))?.topic === topic;
           return (
-            <section key={topic} className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+            <Fragment key={topic}>
+            {first && (
+              <div className="pb-1 pt-6 first:pt-0">
+                <p className="font-display text-2xl font-semibold text-foreground">Level {levelIndex + 1}: {level.title}</p>
+                <p className="text-sm text-muted-foreground">{level.note}</p>
+              </div>
+            )}
+            <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
               <h2>
                 <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : topic)} className="flex w-full items-center gap-3 px-4 py-5 text-left sm:gap-4 sm:px-6">
                   <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground", count === all.length && "bg-primary text-primary-foreground")}>
@@ -131,10 +208,10 @@ export default function DsaSheet() {
                   <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", expanded && "rotate-180")} />
                 </button>
               </h2>
+              {expanded && guide && filter === "all" && !search && <Guide guide={guide} locked={locked} />}
               {expanded && (
                 <ul className="border-t border-border">
                   {list.map((p) => {
-                    const locked = !p.free && !hasAccess;
                     const starred = revise.includes(p.name);
                     return (
                       <li key={p.name} className="border-b border-border last:border-b-0">
@@ -147,7 +224,7 @@ export default function DsaSheet() {
                             <p className={cn("text-sm font-medium text-foreground", isDone(p) && "text-muted-foreground line-through")}>{p.name}</p>
                             <p className={cn("text-xs capitalize", LEVEL_TEXT[p.level])}>{p.level}</p>
                           </div>
-                          <button type="button" aria-pressed={starred} aria-label={`Revise later: ${p.name}`} onClick={() => setRevise(starred ? revise.filter((n) => n !== p.name) : [...revise, p.name])}
+                          <button type="button" aria-pressed={starred} aria-label={`Revise later: ${p.name}`} onClick={() => { setRevise(starred ? revise.filter((n) => n !== p.name) : [...revise, p.name]); touch(`r|${p.name}`); }}
                             className={cn("rounded-full p-1.5 text-muted-foreground sm:p-2 hover:bg-muted", starred && "text-amber-600")}>
                             <Star className={cn("h-4 w-4", starred && "fill-current")} />
                           </button>
@@ -160,7 +237,7 @@ export default function DsaSheet() {
                           </Link>
                         </div>
                         {writing === p.name && (
-                          <textarea autoFocus value={notes[p.name] ?? ""} onChange={(e) => setNotes({ ...notes, [p.name]: e.target.value })} aria-label={`Your note for ${p.name}`}
+                          <textarea autoFocus value={notes[p.name] ?? ""} onChange={(e) => { setNotes({ ...notes, [p.name]: e.target.value }); touch(`n|${p.name}`); }} aria-label={`Your note for ${p.name}`}
                             placeholder="The idea, the mistake you made, the complexity…" maxLength={1000}
                             className="mx-4 mb-4 min-h-[5rem] w-[calc(100%-2rem)] rounded-2xl bg-muted p-3 text-sm text-foreground sm:mx-6 sm:w-[calc(100%-3rem)]" />
                         )}
@@ -170,11 +247,12 @@ export default function DsaSheet() {
                 </ul>
               )}
             </section>
+            </Fragment>
           );
         })}
         {!problems.some(matches) && <p className="py-10 text-center text-muted-foreground">{filter === "revise" && !search ? "Star a problem to see it here." : "No problem matches."}</p>}
       </div>
-      <p className="mt-6 text-center text-xs text-muted-foreground">Progress, stars and notes are saved in this browser.</p>
+      <p className="mt-6 text-center text-xs text-muted-foreground">Progress, stars and notes are saved to your account.</p>
     </ToolPage>
   );
 }

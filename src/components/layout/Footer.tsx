@@ -1,9 +1,5 @@
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { EASE } from "@/components/motion/primitives";
 import { Logo } from "@/components/Logo";
 import { publicSubjects } from "@/lib/public-subjects";
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -11,11 +7,17 @@ import { analyticsAvailable, setConsent } from "@/lib/analytics";
 
 const links = {
   Resources: [
-    { label: "Study notes", href: "/#resources" },
-    { label: "Previous papers", href: "/#resources" },
-    { label: "Presentations", href: "/#resources" },
+    { label: "Study notes", href: "/#branches" },
+    { label: "Previous papers", href: "/#branches" },
+    { label: "Presentations", href: "/#branches" },
     { label: "Interview prep", href: "/interview-prep" },
     ...(publicSubjects.length ? [{ label: "All subjects", href: "/notes" }] : []),
+  ],
+  Practice: [
+    { label: "DSA Sheet", href: "/dsa-sheet" },
+    { label: "Daily Challenge", href: "/daily" },
+    { label: "Readiness score", href: "/readiness" },
+    { label: "Resume analyzer", href: "/resume" },
   ],
   Branches: [
     { label: "Computer Science", href: "/#branches" },
@@ -32,59 +34,12 @@ const links = {
 };
 
 export function Footer() {
-  const wordmarkRef = useRef<HTMLDivElement>(null);
-  const wordmarkIn = useInView(wordmarkRef, { once: true, margin: "0px 0px -8% 0px" });
   return (
-    <footer id="footer" className="w-full">
-      {/* Closing call to action */}
-      <div className="container py-20 md:py-24">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-3xl bg-foreground px-6 py-14 text-center text-background md:px-16 md:py-20"
-        >
-          <div
-            className="pointer-events-none absolute inset-0 opacity-60"
-            aria-hidden
-            style={{
-              backgroundImage:
-                "radial-gradient(ellipse 60% 80% at 50% 130%, hsl(var(--accent) / 0.35), transparent), radial-gradient(ellipse 40% 50% at 100% 0%, hsl(var(--primary) / 0.5), transparent)",
-            }}
-          />
-          <div className="bg-grid bg-fade-mask pointer-events-none absolute inset-0 opacity-25" aria-hidden />
-          <div className="relative">
-            <h2 className="mx-auto max-w-2xl text-3xl font-semibold leading-[1.1] text-balance md:text-5xl">
-              Let&apos;s get you <span className="font-serif font-normal italic text-accent">studying smarter.</span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-md text-base text-background/70">
-              Free notes, real mentors and a study buddy that never sleeps. One login, and studying is free.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button size="xl" variant="lime" asChild>
-                <Link to="/#resources">
-                  Explore resources
-                  <ArrowRight />
-                </Link>
-              </Button>
-              <Button
-                size="xl"
-                variant="ghost"
-                className="text-background hover:bg-background/10 hover:text-background"
-                asChild
-              >
-                <Link to="/mentors">Find a mentor</Link>
-              </Button>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
+    <footer id="footer" className="dark w-full overflow-hidden bg-background text-foreground">
       {/* Link columns */}
-      <div className="border-t border-border bg-card">
-        <div className="container py-14">
-          <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
+      <div>
+        <div className="container pb-8 pt-20">
+          <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2 md:col-span-1">
               <Link to="/" className="inline-flex items-center gap-2.5" aria-label="Btechverse home">
                 <Logo className="h-8 w-8" />
@@ -93,7 +48,7 @@ export function Footer() {
                 </span>
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                Notes, PYQs, mentors and a study buddy, all in one place for B.Tech students.
+                Notes, DSA sheets, interview preparation and mentors, all in one place for B.Tech students.
               </p>
             </div>
 
@@ -129,23 +84,14 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Giant wordmark */}
-        <div ref={wordmarkRef} className="overflow-hidden border-t border-border" aria-hidden>
-          <div className="container select-none">
-            <p className="flex justify-center whitespace-nowrap pt-8 pb-[1.5vw] font-display text-[17.5vw] font-semibold leading-[0.95] tracking-[-0.06em] text-foreground md:text-[16vw] lg:text-[15.4vw]">
-              {"Btechverse".split("").map((ch, idx) => (
-                <motion.span
-                  key={idx}
-                  initial={{ y: "70%", opacity: 0 }}
-                  animate={wordmarkIn ? { y: 0, opacity: 1 } : undefined}
-                  transition={{ duration: 1, delay: idx * 0.05, ease: EASE }}
-                  className="inline-block transition-colors duration-300 hover:text-primary"
-                >
-                  {ch}
-                </motion.span>
-              ))}
-            </p>
-          </div>
+        <div className="container flex items-end justify-between gap-6">
+          <p aria-hidden className="select-none font-display text-[17vw] font-semibold leading-[0.8] tracking-[-0.065em] text-primary 2xl:text-[15rem]">
+            Btechverse
+          </p>
+          <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="mb-2 hidden h-14 w-14 shrink-0 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-primary hover:text-primary-foreground md:flex">
+            <ArrowUp className="h-5 w-5" />
+          </button>
         </div>
       </div>
     </footer>

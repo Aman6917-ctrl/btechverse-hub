@@ -32,7 +32,7 @@ function signatureMatches(payload, signature, secret) {
   return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
-async function firestore(serviceAccountJson) {
+export async function firestore(serviceAccountJson) {
   const account = JSON.parse(serviceAccountJson);
   const now = Math.floor(Date.now() / 1000);
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -60,8 +60,14 @@ async function firestore(serviceAccountJson) {
     });
 }
 
+/** Firestore's typed fields as a plain object; we only store strings and whole numbers. */
+export const decodeFields = (fields = {}) =>
+  Object.fromEntries(
+    Object.entries(fields).map(([key, value]) => [key, "integerValue" in value ? Number(value.integerValue) : value.stringValue]),
+  );
+
 /** Creates the document; returns false when it already exists. */
-async function saveToFirestore(serviceAccountJson, collection, id, data) {
+export async function saveToFirestore(serviceAccountJson, collection, id, data) {
   const post = await firestore(serviceAccountJson);
   const fields = Object.fromEntries(
     Object.entries(data).map(([key, value]) => [
@@ -75,7 +81,7 @@ async function saveToFirestore(serviceAccountJson, collection, id, data) {
   return true;
 }
 
-async function removeFromFirestore(serviceAccountJson, collection, id) {
+export async function removeFromFirestore(serviceAccountJson, collection, id) {
   const call = await firestore(serviceAccountJson);
   const res = await call(`/${collection}/${encodeURIComponent(id)}`, undefined, "DELETE");
   if (!res.ok) throw new Error(`Firestore delete failed (${res.status})`);
@@ -92,14 +98,7 @@ async function findInFirestore(serviceAccountJson, collection, uid) {
   if (!res.ok) throw new Error(`Firestore query failed (${res.status})`);
   return (await res.json())
     .filter((row) => row.document)
-    .map((row) =>
-      Object.fromEntries(
-        Object.entries(row.document.fields).map(([key, value]) => [
-          key,
-          "integerValue" in value ? Number(value.integerValue) : value.stringValue,
-        ]),
-      ),
-    );
+    .map((row) => decodeFields(row.document.fields));
 }
 
 /** One mail to the team and one receipt to the student; a failure of one does not stop the other. */

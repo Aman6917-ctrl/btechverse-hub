@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Github, Youtube, Linkedin, Quote, ArrowLeft, ArrowRight } from "lucide-react";
-import { publicSubjects } from "@/lib/public-subjects";
+import { SITE_NUMBERS } from "@/lib/site-numbers";
 import { useStudentCount } from "@/lib/student-count";
 import { EASE } from "@/components/motion/primitives";
-
-const resourceCount = publicSubjects.reduce((n, s) => n + s.notes.length + s.ppts.length + s.papers.length, 0);
 
 const team = [
   {
@@ -144,13 +142,13 @@ export function AboutSection() {
   const studentCount = useStudentCount();
 
   const stats = [
-    { value: `${studentCount.toLocaleString()}`, label: "Students helped" },
-    { value: `${resourceCount}`, label: "Free resources" },
-    { value: "15+", label: "Industry mentors" },
+    { value: `${studentCount.toLocaleString()}`, label: "Visitors" },
+    { value: `${SITE_NUMBERS.resources}`, label: "Free resources" },
+    { value: `${SITE_NUMBERS.mentors}`, label: "Industry mentors" },
   ];
 
   return (
-    <section id="about" className="border-t border-border bg-muted/40 py-20 md:py-24">
+    <section id="about" className="border-t border-foreground/15 py-20 md:py-24">
       <div className="container">
         <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Story */}
@@ -160,15 +158,14 @@ export function AboutSection() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.45 }}
           >
-            <span className="eyebrow">About</span>
-            <h2 className="section-title mt-4">Why Btechverse <span className="font-serif font-normal italic">exists</span></h2>
+            <h2 className="section-title">Why I built this</h2>
 
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-muted-foreground md:text-base">
               <p>
                 I did my diploma in Mechanical, then joined RCOEM and switched to AIML. New branch, no circle, notes nowhere to be found, and a lot of confusion and backlogs. I didn&apos;t want the next batch to hit the same wall.
               </p>
               <p>
-                So this: one place for notes, PYQs and a study buddy that actually explains. Plus real mentors, people from Amazon, Oracle and more, for 1:1 sessions. What I didn&apos;t have then, I&apos;m building now.
+                So this started as one place for notes and PYQs. Today it also has DSA sheets, a code editor with an AI Mentor, interview preparation and real mentors from Amazon, Oracle and more. What I didn&apos;t have then, I&apos;m building now.
               </p>
               <p className="font-medium text-foreground">No funding, no big team. Just built with care because it was needed.</p>
             </div>
@@ -182,8 +179,21 @@ export function AboutSection() {
               ))}
             </dl>
 
-            <p className="mb-4 mt-10 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">The team</p>
-            <div className="space-y-3">
+          </motion.div>
+
+          {/* Testimonials */}
+          <div>
+            <p className="mb-5 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">What students are saying</p>
+            <TestimonialDeck />
+
+            <p className="mt-10 rounded-xl border border-dashed border-border px-5 py-4 text-sm text-muted-foreground">
+              If this helps you clear even one paper, pass it on to your batch. That&apos;s all we ask.
+            </p>
+          </div>
+        </div>
+
+            <p className="mb-6 mt-20 text-center font-serif text-3xl italic text-foreground">The three of us</p>
+            <div className="grid gap-4 md:grid-cols-3">
               {team.map((member) => (
                 <div key={member.name} className="surface flex items-start gap-4 p-4 sm:p-5">
                   <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-primary/10 ring-1 ring-border">
@@ -212,7 +222,7 @@ export function AboutSection() {
               ))}
             </div>
 
-            <div className="mt-5 flex gap-2">
+            <div className="mt-8 flex justify-center gap-2">
               {socials.map(({ href, label, icon: Icon }) => (
                 <a
                   key={label}
@@ -226,18 +236,6 @@ export function AboutSection() {
                 </a>
               ))}
             </div>
-          </motion.div>
-
-          {/* Testimonials */}
-          <div>
-            <p className="mb-5 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">What students are saying</p>
-            <TestimonialDeck />
-
-            <p className="mt-10 rounded-xl border border-dashed border-border px-5 py-4 text-sm text-muted-foreground">
-              If this helps you clear even one paper, pass it on to your batch. That&apos;s all we ask.
-            </p>
-          </div>
-        </div>
       </div>
     </section>
   );

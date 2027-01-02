@@ -9,6 +9,7 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { Resend } from "resend";
 import { normalizeFromEmail } from "./email-from.mjs";
+import { contactFor } from "./mentor-contacts.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -58,17 +59,6 @@ function getBookSessionEnv() {
 
 const escapeHtml = (v) =>
   String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-
-/** Only contacts listed in the mentor data may receive a booking. */
-function knownMentorContact(value) {
-  if (!value) return undefined;
-  try {
-    const source = readFileSync(join(__dirname, "..", "src", "data", "mentors.ts"), "utf-8");
-    return source.includes(`"${value}"`) ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 function buildEmailBody(data) {
   const { mentorName, name, year, phone, email, reasonToConnect } = Object.fromEntries(
@@ -155,14 +145,14 @@ async function sendWhatsApp(phone, message, creds) {
   });
   const bodyText = await res.text();
   if (!res.ok) {
-    console.error("[book-session] Twilio WhatsApp error:", res.status, bodyText);
+    console.error("[book-session] Twilio WhatsApp error:", res.status);
   } else {
     let status = "";
     try {
       const j = JSON.parse(bodyText);
       status = j.status || j.error_message || "";
     } catch (_) {}
-    console.log("[book-session] Twilio accepted to", to, status ? "status=" + status : "");
+    console.log("[book-session] Twilio accepted a message", status ? "status=" + status : "");
   }
 }
 
@@ -177,7 +167,7 @@ export async function handleBookSession(body) {
     const envPath = getEnvPath();
     console.log("[book-session] .env loaded from:", envPath || "NOT FOUND (add .env in project root)");
     console.log("[book-session] RESEND_API_KEY set:", !!env.RESEND_API_KEY, env.RESEND_API_KEY ? "(length " + env.RESEND_API_KEY.length + ")" : "");
-    console.log("[book-session] BOOK_SESSION_ADMIN_EMAIL:", adminEmail || "(MISSING – add in .env)");
+    console.log("[book-session] BOOK_SESSION_ADMIN_EMAIL set:", !!adminEmail);
     console.log("[book-session] BOOK_SESSION_ADMIN_WHATSAPP set:", !!adminWhatsapp);
     console.log("[book-session] Twilio configured:", !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_WHATSAPP_FROM));
 
@@ -188,8 +178,8 @@ export async function handleBookSession(body) {
       return { statusCode: 400, body: JSON.stringify({ error: "Invalid request body" }) };
     }
     const { mentorName, name, year, phone, email, reasonToConnect } = payload || {};
-    const mentorEmail = knownMentorContact(payload?.mentorEmail);
-    const mentorWhatsapp = knownMentorContact(payload?.mentorWhatsapp);
+    // Looked up here, never taken from the browser.
+    const { email: mentorEmail, whatsapp: mentorWhatsapp } = contactFor(mentorName);
 
   if (!name || !year || !phone || !email || !reasonToConnect || !mentorName) {
     return { statusCode: 400, body: JSON.stringify({ error: "Missing required fields" }) };
@@ -248,7 +238,7 @@ export async function handleBookSession(body) {
         }),
       };
     }
-    console.log("[book-session] Email sent to:", recipients.join(", "));
+    console.log("[book-session] Email sent to", recipients.length, "recipient(s)");
   } catch (err) {
     console.error("[book-session] Email exception:", err);
     return {

@@ -1,4 +1,5 @@
 import { SHEET_STATEMENTS } from "@/data/sheetStatements";
+import { PREMIUM_STATEMENTS } from "@/data/premiumStatements";
 /**
  * Static problem descriptions (Problem, Constraints, Examples, Approach) for DSA questions.
  * Key = exact or normalized question text. No AI — content shows as-is when page opens.
@@ -418,6 +419,7 @@ export function getQuestionDescription(questionText: string): QuestionDescriptio
   const trimmed = questionText.trim();
   // Exact sheet statements first: the loose matching below would pick a similar title.
   if (SHEET_STATEMENTS[trimmed]) return SHEET_STATEMENTS[trimmed];
+  if (PREMIUM_STATEMENTS[trimmed]) return PREMIUM_STATEMENTS[trimmed];
   if (DESCRIPTIONS[trimmed]) return DESCRIPTIONS[trimmed];
   const n = norm(trimmed);
   if (DESCRIPTIONS[n]) return DESCRIPTIONS[n];

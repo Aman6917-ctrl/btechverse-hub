@@ -25,8 +25,6 @@ function MentorItem({ mentor, access }: { mentor: Mentor; access: ReturnType<typ
           if (!open) access.refresh();
         }}
         mentorName={mentor.name}
-        mentorEmail={mentor.email}
-        mentorWhatsapp={mentor.whatsapp}
       />
     </>
   );
